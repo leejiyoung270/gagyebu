@@ -345,9 +345,9 @@ div.sm-row:hover{background:transparent}
 </div>
 
 <nav class="bnav" aria-label="메뉴">
-  <button type="button" data-pg="ov" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>개요</span></button>
+  <button type="button" data-pg="sm" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 12h16M4 18h7"/></svg><span>요약</span></button>
   <button type="button" class="bn-add" id="fab" aria-label="기록"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
-  <button type="button" data-pg="sm" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 12h16M4 18h7"/></svg><span>요약</span></button>
+  <button type="button" data-pg="ov" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>개요</span></button>
 </nav>
 <!-- entry sheet -->
 <div class="wrap" id="entryWrap" hidden>
@@ -795,7 +795,7 @@ $('#next').onclick=()=>{anchor=shift(view,anchor,1);filt={sub:null,cat:null};ren
 $('#glance').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;view=b.dataset.v;anchor=new Date();filt={sub:null,cat:null};savePref();render()});
 $('#chart').addEventListener('click',e=>{const b=e.target.closest('.col');if(!b)return;filt.sub=filt.sub===b.dataset.sub?null:b.dataset.sub;listLimit=200;listOpen=true;smTab='전체 내역';setPage('sm');renderPeriod();renderList()});
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('.cat-row');if(!b)return;filt.cat=filt.cat===b.dataset.cat?null:b.dataset.cat;listLimit=200;listOpen=true;smTab='전체 내역';setPage('sm');renderPeriod();renderList()});
-var curPage=(function(){try{return localStorage.getItem('jy-gb-page')||'ov'}catch(e){return 'ov'}})();
+var curPage='sm'; // 첫 화면은 항상 요약(Summary)
 function setPage(p){if(p==='ls'){p='sm';smTab='전체 내역'}curPage=p;document.body.dataset.page=p;try{localStorage.setItem('jy-gb-page',p)}catch(e){}
   document.querySelectorAll('.bnav [data-pg]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pg===p)));if(p==='sm'&&smTab==='전체 내역')listOpen=true;window.scrollTo(0,0)}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;setPage(b.dataset.pg);render()});

@@ -1,6 +1,6 @@
 // 지영 가계부 — 오프라인에서도 화면이 열리도록 파일을 저장해 둡니다.
 // 앱을 수정해서 다시 올릴 때 VERSION 숫자를 하나 올려 주세요.
-const VERSION = 'jy-gb-v17';
+const VERSION = 'jy-gb-v18';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

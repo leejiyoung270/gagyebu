@@ -296,6 +296,52 @@ div.sm-row:hover{background:transparent}
 .ok-txt{color:var(--accent);font-weight:600}
 .warn-txt{color:var(--warn);font-weight:600}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:calc(13.5px*var(--fs,1));z-index:30;max-width:calc(100% - 32px)}
+/* living-cost pool, quarter advice, trips, recurring, memo */
+.pool,.trip-split{background:var(--accent-soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:7px}
+.pool .row,.trip-split .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pool .k,.trip-split .k{font-size:calc(13px*var(--fs,1));color:var(--muted);font-weight:600}
+.pool .row b{font-size:calc(22px*var(--fs,1));font-weight:700}
+.pool .row b.neg{color:var(--danger)}
+.pool .bar{background:var(--surface)}
+.pool-eq{font-size:calc(12.5px*var(--fs,1));color:var(--muted)}
+.pool-who{font-size:calc(12.5px*var(--fs,1));line-height:1.6}
+.qa-l{font-size:calc(13.5px*var(--fs,1));line-height:1.5}
+.trip-split .row b{font-size:calc(18px*var(--fs,1));font-weight:700}
+.ts-row{display:flex;justify-content:space-between;gap:8px;font-size:calc(14px*var(--fs,1));padding-left:10px;border-left:2px solid var(--accent)}
+.ts-row small{color:var(--muted);font-size:calc(11.5px*var(--fs,1))}
+.ts-sub{font-size:calc(12px*var(--fs,1));color:var(--muted);padding-left:12px}
+.recur-due{display:flex;flex-direction:column;gap:6px}
+.rd{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;align-items:center;border:1px dashed var(--accent);border-radius:12px;padding:10px}
+.rd .t{display:flex;flex-direction:column;min-width:0}
+.rd .t small{color:var(--muted);font-size:calc(12px*var(--fs,1))}
+.rd-b{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
+.memo-sug:empty{display:none}
+.memo-sug .chip{padding:5px 10px;font-size:calc(12.5px*var(--fs,1))}
+.rep{display:flex;align-items:center;gap:8px;font-size:calc(13px*var(--fs,1));color:var(--muted)}
+.rep input{width:18px;height:18px;accent-color:var(--accent)}
+/* travel book: trip cards (list) + trip detail */
+.trv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface)}
+.trv:hover{background:var(--sunk)}
+.trv.live{border-color:var(--accent);background:var(--accent-soft)}
+.trv.live .bar{background:var(--surface)}
+.trv .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.trv .t b{font-weight:600;font-size:calc(15px*var(--fs,1))}
+.trv .t small,.trv .a small{font-size:calc(12px*var(--fs,1));color:var(--muted)}
+.trv .a{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.trv .a b{font-weight:700;font-size:calc(15px*var(--fs,1))}
+.trv .bar{grid-column:1/-1;height:6px}
+.tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:calc(11px*var(--fs,1));font-weight:600;background:var(--accent);color:var(--accent-ink);vertical-align:2px}
+.tag.end{background:var(--sunk);color:var(--muted)}
+.tag.soon{background:color-mix(in srgb,var(--income) 18%,transparent);color:var(--income)}
+.trv-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.trv-hd .actions{flex:none}
+.sm-tot .side b.ink{color:var(--ink)}
+body[data-trvbook="1"][data-page="sm"] #period>.ctrl{display:none}
+#tripChips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#tripChips::-webkit-scrollbar{display:none}
+#tripChips .chip{white-space:nowrap;flex:none;padding:5px 10px;font-size:calc(12.5px*var(--fs,1))}
+#tripWrap{z-index:25}
+.seg button{padding-inline:4px}
 @media (max-width:380px){.cat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.seg button{padding:6px 11px}}
 </style>
 </head>
@@ -319,6 +365,7 @@ div.sm-row:hover{background:transparent}
       <div class="seg" role="group" aria-label="기간">
         <button data-v="d" aria-pressed="false">일간</button><button data-v="w" aria-pressed="false">주간</button>
         <button data-v="m" aria-pressed="true">월간</button>
+        <button data-v="q" aria-pressed="false">분기</button>
         <button data-v="y" aria-pressed="false">연간</button>
       </div>
       <div class="nav">
@@ -340,6 +387,8 @@ div.sm-row:hover{background:transparent}
       <button type="button" class="sec-t list-tg" id="listTg" aria-expanded="false" style="margin:0"><span>내역</span><span id="listCnt" class="num"></span><span class="car" aria-hidden="true">▾</span></button>
       <div class="filters" id="filters"></div>
     </div>
+    <input class="inp" id="qMemo" type="search" placeholder="메모 검색 (전체 기간)" aria-label="메모 검색" style="margin:4px 0 2px">
+    <div class="note" id="qInfo" hidden></div>
     <div id="list"></div>
   </section>
 </div>
@@ -355,6 +404,7 @@ div.sm-row:hover{background:transparent}
     <div class="grab"></div>
     <div class="sheet-h"><h2 id="entryTitle">새 기록</h2><button type="button" class="icon-btn" data-close aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
     <div class="bt-row"><div class="field"><span class="fl">장부</span><div class="chips" id="bookChips"></div></div><div class="type-seg" id="typeSeg"><button type="button" data-t="e" aria-pressed="true">지출</button><button type="button" data-t="i" aria-pressed="false">수입</button></div></div>
+    <div class="field" id="tripRow" hidden><span class="fl">어느 여행?</span><div class="chips" id="tripChips"></div></div>
     <div class="amt-box">
       <div class="amt-line"><span class="sym" id="sym">₫</span><input id="amt" inputmode="decimal" placeholder="0" aria-label="금액"><button type="button" class="k000" id="k000">000</button></div>
       <div class="chips" id="curChips"></div>
@@ -366,7 +416,8 @@ div.sm-row:hover{background:transparent}
       <div class="field"><label for="date">날짜</label><input type="date" class="inp" id="date"></div>
       <div class="field"><span class="fl">결제</span><div class="chips" id="payChips"></div></div>
     </div>
-    <div class="field"><label for="memo">메모</label><input class="inp" id="memo" maxlength="80" placeholder="예: 쌀국수, 그랩 택시"></div>
+    <div class="field"><label for="memo">메모</label><input class="inp" id="memo" maxlength="80" placeholder="예: 쌀국수, 그랩 택시"><div class="chips memo-sug" id="memoSug"></div></div>
+    <label class="rep" id="repRow"><input type="checkbox" id="repChk"> <span>매달 반복 (이 날짜에 매달 '기록할까요?' 알림)</span></label>
     <div class="actions"><button type="button" class="btn del" id="delBtn" hidden>삭제</button><button type="submit" class="btn">저장</button></div>
   </form>
 </div>
@@ -400,22 +451,27 @@ div.sm-row:hover{background:transparent}
     <div class="field"><span class="fl">합계 표시 통화</span><div class="chips" id="dispChips"></div></div>
     <div class="field">
       <span class="fl">환율 (동 기준, 직접 수정)</span>
-      <div class="rate-row"><span class="num">1,000 ₩</span><input class="inp" id="rKRW" inputmode="decimal"><span>₫</span></div>
-      <div class="rate-row"><span class="num">1 $</span><input class="inp" id="rUSD" inputmode="decimal"><span>₫</span></div>
-      <div class="rate-row"><span class="num">1 €</span><input class="inp" id="rEUR" inputmode="decimal"><span>₫</span></div>
-      <p class="note">원화·달러·유로 기록은 이 환율로 동으로 바꿔 합계에 더해요. 환율을 바꾸면 지난 기록 합계도 새 환율로 다시 계산돼요.</p>
+      <div class="bk-list" id="rateRows"></div>
+      <div class="actions"><select class="inp" id="addCurSel" style="flex:1;min-width:0" aria-label="통화"></select><button type="button" class="btn ghost sm" id="addCurBtn">+ 통화 추가</button></div>
+      <p class="note">다른 통화 기록은 이 환율로 동으로 바꿔 합계에 더해요. 환율을 바꾸면 이번 달 기록부터 새 환율이 적용되고, 지난달 기록은 그달 환율 그대로예요.</p>
     </div>
     <div class="field">
       <span class="fl">장부 이름 · 한 달 예산 (₫, 비우면 예산 없음)</span>
       <div class="bk-list" id="bookEdit"></div>
       <div class="actions"><button type="button" class="btn ghost sm" id="addBook">+ 장부 추가</button></div>
       <p class="note">내역이 있는 장부는 지울 수 없어요. 이름은 언제든 바꿀 수 있어요.</p>
+      <p class="note">생활비 장부는 그달 들어온 분담금(수입)이 그달 예산이 되고, 남은 돈은 다음 달로 이월돼요.</p>
     </div>
     <div class="field">
       <span class="fl">내 분류 추가</span>
       <div class="bk-list" id="catEdit"></div>
       <div class="actions"><button type="button" class="btn ghost" id="addCat" style="flex:none">+ 분류 추가</button></div>
       <p class="note">예: 지영 분담금, 피에르 분담금(수입) · 반려동물(지출). 기록이 있는 분류는 지울 수 없어요.</p>
+    </div>
+    <div class="field">
+      <span class="fl">매달 반복 지출</span>
+      <div class="bk-list" id="recurEdit"></div>
+      <p class="note">새 기록을 저장할 때 '매달 반복'을 켜면 여기에 추가돼요.</p>
     </div>
     <div class="actions"><button type="button" class="btn" id="saveSet">설정 저장</button></div>
 
@@ -431,6 +487,27 @@ div.sm-row:hover{background:transparent}
   </div>
 </div>
 
+<!-- trip sheet (travel book) -->
+<div class="wrap" id="tripWrap" hidden>
+  <form class="sheet" id="tripForm" autocomplete="off">
+    <div class="grab"></div>
+    <div class="sheet-h"><h2 id="tripTitle">새 여행</h2><button type="button" class="icon-btn" data-close aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+    <div class="field"><label for="tName">여행 이름</label><input class="inp" id="tName" maxlength="24" placeholder="예: 한국 방문"></div>
+    <div class="two">
+      <div class="field"><label for="tCtry">여행지</label><select class="inp" id="tCtry"></select></div>
+      <div class="field"><label for="tCur">통화</label><select class="inp" id="tCur"></select></div>
+    </div>
+    <div class="field" id="tRateF"><span class="fl">환율</span><div class="rate-row"><span class="num" id="tRateL"></span><input class="inp" id="tRate" inputmode="decimal" aria-label="환율"><span>₫</span></div></div>
+    <div class="two">
+      <div class="field"><label for="tS">시작</label><input type="date" class="inp" id="tS"></div>
+      <div class="field"><label for="tE">끝 (선택)</label><input type="date" class="inp" id="tE"></div>
+    </div>
+    <div class="field"><label for="tBud">여행 예산 (선택)</label><div class="rate-row" style="grid-template-columns:auto minmax(0,1fr)"><span class="num" id="tBudSym"></span><input class="inp" id="tBud" inputmode="decimal" placeholder="0"></div></div>
+    <p class="note">끝 날짜를 비워 두면 [여행 끝내기]를 누를 때까지 진행 중이에요.</p>
+    <div class="actions"><button type="button" class="btn del" id="tDel" hidden>삭제</button><button type="button" class="btn ghost" id="tEnd" hidden>여행 끝내기</button><button type="submit" class="btn">저장</button></div>
+  </form>
+</div>
+
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -442,13 +519,23 @@ const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 
-const CUR={VND:{s:'₫',d:0,after:true,n:'동 ₫'},KRW:{s:'₩',d:0,n:'원 ₩'},USD:{s:'$',d:2,n:'달러 $'},EUR:{s:'€',d:2,n:'유로 €'}};
+const CUR={VND:{s:'₫',d:0,after:true,n:'동 ₫'},KRW:{s:'₩',d:0,n:'원 ₩'},USD:{s:'$',d:2,n:'달러 $'},EUR:{s:'€',d:2,n:'유로 €'},
+  THB:{s:'฿',d:2,n:'바트 ฿'},JPY:{s:'¥',d:0,n:'엔 ¥'},CNY:{s:'CN¥',d:2,n:'위안 CN¥'},TWD:{s:'NT$',d:0,n:'대만달러 NT$'},HKD:{s:'HK$',d:2,n:'홍콩달러 HK$'},
+  SGD:{s:'S$',d:2,n:'싱가포르달러 S$'},MYR:{s:'RM',d:2,n:'링깃 RM'},IDR:{s:'Rp',d:0,n:'루피아 Rp'},PHP:{s:'₱',d:2,n:'페소 ₱'},AUD:{s:'A$',d:2,n:'호주달러 A$'},GBP:{s:'£',d:2,n:'파운드 £'}};
 const CUR_ORDER=['VND','KRW','USD','EUR'];
+// 새 통화 첫 환율(동 기준, 대략값) — 여행 만들 때 화면에서 바로 고칠 수 있음
+const DEF_RATE={KRW:18.5,USD:26300,EUR:30500,THB:800,JPY:170,CNY:3650,TWD:820,HKD:3400,SGD:20000,MYR:6000,IDR:1.6,PHP:450,AUD:17000,GBP:34000};
+// 여행지 → 통화 자동 설정
+const COUNTRIES=[['KR','한국','KRW'],['TH','태국','THB'],['JP','일본','JPY'],['US','미국','USD'],['EU','유럽','EUR'],['VN','베트남','VND'],['CN','중국','CNY'],['TW','대만','TWD'],['HK','홍콩','HKD'],['SG','싱가포르','SGD'],['MY','말레이시아','MYR'],['ID','인도네시아','IDR'],['PH','필리핀','PHP'],['KH','캄보디아','USD'],['AU','호주','AUD'],['GB','영국','GBP'],['ZZ','기타','']];
+const TRV='travel';
 const CATS={
-  e:[['food','식비','#E0663F'],['cafe','카페·간식','#B8832A'],['grocery','장보기','#6F9A2A'],['transport','교통','#2C8DB0'],['house','주거·공과금','#5B6BC9'],['phone','통신·구독','#8B5CC4'],['living','생활용품','#2F9C80'],['shopping','쇼핑','#C4508A'],['health','의료·건강','#D2484F'],['fun','문화·여가','#D07A2A'],['edu','교육','#4A7FC0'],['gift','경조사·선물','#A8603F'],['travel','여행','#2A9DA0'],['etc','기타','#7D8781']],
+  e:[['food','식비','#E0663F'],['cafe','카페·간식','#B8832A'],['grocery','장보기','#6F9A2A'],['transport','교통','#2C8DB0'],['house','주거·공과금','#5B6BC9'],['phone','통신·구독','#8B5CC4'],['living','생활용품','#2F9C80'],['shopping','쇼핑','#C4508A'],['health','의료·건강','#D2484F'],['edu','교육','#4A7FC0'],['gift','경조사·선물','#A8603F'],['travel','여행','#2A9DA0'],['stay','숙소','#3F8F6B'],['etc','기타','#7D8781']],
   i:[['contrib_jy','지영 분담금','#7A4E7E'],['contrib_pierre','피에르 분담금','#C4508A'],['salary','급여','#1F8A5B'],['side','부수입','#2C8DB0'],['allow','용돈','#8B5CC4'],['refund','환급·기타','#7D8781']]
 };
+// 없앤 분류: 선택 목록엔 안 나오지만, 예전 기록은 그대로 보이도록 남겨 둠
+const RETIRED_CATS={e:[['fun','문화·여가','#D07A2A']]};
 const CAT={};for(const t in CATS)CATS[t].forEach(([k,n,c])=>CAT[k]={k,n,c,t});
+for(const t in RETIRED_CATS)RETIRED_CATS[t].forEach(([k,n,c])=>CAT[k]={k,n,c,t});
 const PAY=[['cash','현금'],['card','카드'],['bank','이체']];const PAYN=Object.fromEntries(PAY);
 const DEF_BOOKS=[{k:'personal',n:'개인지출'},{k:'life',n:'생활비'}];
 const BASE_CAT_KEYS=new Set(Object.keys(CAT));
@@ -456,7 +543,10 @@ const CUSTOM_COLORS=['#7A4E7E','#C4508A','#2C8DB0','#B8832A','#8B5CC4','#D2484F'
 function catList(t){return (S.settings.cats||[]).filter(c=>c.t===t).map(c=>[c.k,c.n,c.c]).concat(CATS[t])}
 function syncCats(){if(!S.settings.bookOrderV2){const b=S.settings.books;if(b.length>=2&&b[0].k==='life'&&b[1].k==='personal'){S.settings.books=[b[1],b[0]].concat(b.slice(2))}S.settings.bookOrderV2=1}for(const k in CAT)if(!BASE_CAT_KEYS.has(k))delete CAT[k];for(const c of (S.settings.cats||[]))CAT[c.k]={k:c.k,n:c.n,c:c.c,t:c.t}}
 const DEF={rates:{KRW:18.5,USD:26300,EUR:30500},display:'VND',budgets:{},books:DEF_BOOKS,lastCur:'VND',lastBook:'life',lang:'en'};
-function normSettings(s){s=s||{};const o={...clone(DEF),...s,rates:{...DEF.rates,...(s.rates||{})}};if(!Array.isArray(o.books)||!o.books.length)o.books=clone(DEF_BOOKS);if(!o.budgets||typeof o.budgets!=='object')o.budgets={};return o}
+function normSettings(s){s=s||{};const o={...clone(DEF),...s,rates:{...DEF.rates,...(s.rates||{})}};if(!Array.isArray(o.books)||!o.books.length)o.books=clone(DEF_BOOKS);if(!o.budgets||typeof o.budgets!=='object')o.budgets={};
+  // 여행 장부 추가 (한 번만). 예전 '여행 묶음'(settings.trips)은 여행 장부로 대체
+  if(!o.travelV1){if(!o.books.some(b=>b.k===TRV)&&o.books.length<8)o.books.push({k:TRV,n:'여행지출'});delete o.trips;o.travelV1=1}
+  return o}
 
 /* ---------- language (English / 한국어) ---------- */
 const EN={
@@ -493,7 +583,38 @@ const EN={
 '식비':'Food','카페·간식':'Cafe','장보기':'Groceries','교통':'Transport','주거·공과금':'Housing','통신·구독':'Phone','생활용품':'Household','쇼핑':'Shopping',
 '의료·건강':'Health','문화·여가':'Leisure','교육':'Education','경조사·선물':'Gifts','여행':'Travel','기타':'Other','급여':'Salary','부수입':'Side income','용돈':'Allowance','환급·기타':'Refunds',
 '생활비':'Living costs','개인지출':'Personal','기타 장부':'Other book',
-'요약':'Summary','기록 수':'Entries','분류별 수입':'Income by category','장부별 지출':'Spending by book','결제 수단별 지출':'Spending by payment','결제 수단 없음':'Not set','가장 큰 지출':'Largest expenses','{n}건':'{n} entries','1건':'1 entry','일간':'Day','개요':'Overview','메뉴':'Menu','{p} 하루 지출':'Spent on {p}','오늘 지출':'Spent today','어제':'Yesterday','큰 지출':'Top 5','지영 분담금':'Jiyoung contribution','피에르 분담금':'Pierre contribution','내 분류 추가':'My categories','+ 분류 추가':'+ Add category','예: 지영 분담금, 피에르 분담금(수입) · 반려동물(지출). 기록이 있는 분류는 지울 수 없어요.':"e.g. Jiyoung contribution, Pierre contribution (income) · Pets (expense). Categories with entries can't be deleted.",'분류 이름':'Category name','구분':'Type','기록이 있는 분류는 지울 수 없어요':"Categories with entries can't be deleted",'분류는 20개까지 추가할 수 있어요':'You can add up to 20 categories','분류 이름을 비워둘 수 없어요':"Category names can't be empty",'새로 생김':'new'
+'요약':'Summary','기록 수':'Entries','분류별 수입':'Income by category','장부별 지출':'Spending by book','결제 수단별 지출':'Spending by payment','결제 수단 없음':'Not set','가장 큰 지출':'Largest expenses','{n}건':'{n} entries','1건':'1 entry','일간':'Day','개요':'Overview','메뉴':'Menu','{p} 하루 지출':'Spent on {p}','오늘 지출':'Spent today','어제':'Yesterday','큰 지출':'Top 5','지영 분담금':'Jiyoung contribution','피에르 분담금':'Pierre contribution','내 분류 추가':'My categories','+ 분류 추가':'+ Add category','예: 지영 분담금, 피에르 분담금(수입) · 반려동물(지출). 기록이 있는 분류는 지울 수 없어요.':"e.g. Jiyoung contribution, Pierre contribution (income) · Pets (expense). Categories with entries can't be deleted.",'분류 이름':'Category name','구분':'Type','기록이 있는 분류는 지울 수 없어요':"Categories with entries can't be deleted",'분류는 20개까지 추가할 수 있어요':'You can add up to 20 categories','분류 이름을 비워둘 수 없어요':"Category names can't be empty",'새로 생김':'new',
+'분기':'Quarter','지난 분기':'Last quarter','이번 분기 예산':'Budget this quarter',
+'원화·달러·유로 기록은 이 환율로 동으로 바꿔 합계에 더해요. 환율을 바꾸면 이번 달 기록부터 새 환율이 적용되고, 지난달 기록은 그달 환율 그대로예요.':"Won, dollar and euro entries are converted to dong at these rates. A new rate applies from this month on; past months keep their own rate.",
+'생활비 장부는 그달 들어온 분담금(수입)이 그달 예산이 되고, 남은 돈은 다음 달로 이월돼요.':"For Living costs, the contributions (income) paid in each month become that month's budget, and what's left carries over to next month.",
+'{m} 생활비 남은 돈':'{m} · Living costs left','아직':'not yet','이월':'Carried over','입금':'Paid in',
+'3개월 평균':'3-mo avg','월평균':'Monthly avg','여행별 지출':'Spending by trip',
+'생활비 분석 · {n}개월 평균':'Living costs · {n}-month average','평균 지출':'Avg spent','평균 입금':'Avg paid in',
+'매달 {v} 부족해요.':'Short by {v} a month.','생활비를 1인당 {v}씩 늘리기를 권장해요.':'Consider raising contributions by {v} per person.',
+'매달 {v} 남아요.':'{v} left over each month.','지금 생활비로 충분해요.':'Current contributions are enough.',
+'지난 분기보다 가장 많이 늘어난 분류':'Biggest increase vs last quarter','지금까지 남은 생활비':'Living costs left so far',
+'베트남 생활':'Vietnam (daily)','{p} 개인 지출 합계':'{p} · Personal total','여행 전체 합계':'Whole trip total',
+'매달 {d}일':'Monthly on day {d}','기록할까요?':'Add it?','건너뛰기':'Skip','이번 달은 건너뛰었어요':'Skipped for this month',
+"매달 반복 (이 날짜에 매달 '기록할까요?' 알림)":"Repeat monthly (asks 'Add it?' on this day each month)",
+'남은 생활비':'Living costs left','메모 검색 (전체 기간)':'Search memos (all time)','메모 검색':'Search memos','전체 기간에서 {n}건':'{n} entries (all time)',
+'여행·해외 지출 묶음':'Trips & spending abroad','+ 여행 추가':'+ Add trip',
+'기간 안에 개인 장부로 기록한 지출이 자동으로 이 묶음에 들어가요. 그 기간엔 기록 통화도 자동으로 바뀌어요.':'Personal expenses dated within a trip are grouped into it automatically, and the entry currency switches during that time.',
+'매달 반복 지출':'Monthly recurring','새 기록을 저장할 때 \'매달 반복\'을 켜면 여기에 추가돼요.':"Turn on 'Repeat monthly' when saving a new entry to add it here.",
+'예: 한국 방문':'e.g. Korea visit','여행 이름':'Trip name','시작':'Start','끝':'End','통화':'Currency','아직 없어요':'None yet',
+'여행지출':'Traveling','숙소':'Lodging','바트 ฿':'Baht ฿','엔 ¥':'Yen ¥','위안 CN¥':'Yuan CN¥','대만달러 NT$':'Taiwan dollar NT$','홍콩달러 HK$':'HK dollar HK$',
+'싱가포르달러 S$':'SG dollar S$','링깃 RM':'Ringgit RM','루피아 Rp':'Rupiah Rp','페소 ₱':'Peso ₱','호주달러 A$':'AU dollar A$','파운드 £':'Pound £',
+'한국':'Korea','태국':'Thailand','일본':'Japan','미국':'USA','유럽':'Europe','베트남':'Vietnam','중국':'China','대만':'Taiwan','홍콩':'Hong Kong','싱가포르':'Singapore',
+'말레이시아':'Malaysia','인도네시아':'Indonesia','필리핀':'Philippines','캄보디아':'Cambodia','호주':'Australia','영국':'UK',
+'어느 여행?':'Which trip?','+ 새 여행':'+ New trip','새 여행':'New trip','여행 수정':'Edit trip','여행지':'Destination','환율':'Exchange rate',
+'끝 (선택)':'End (optional)','여행 예산 (선택)':'Trip budget (optional)','여행 끝내기':'End trip',
+'끝 날짜를 비워 두면 [여행 끝내기]를 누를 때까지 진행 중이에요.':'Leave the end date empty to keep the trip going until you tap [End trip].',
+'진행 중':'Ongoing','예정':'Upcoming','끝남':'Ended','{n}일째':'Day {n}','{n}일':'{n} days','지난 여행':'Past trips','여행 미지정':'No trip',
+'올해 여행 합계 · {n}번':'Trips this year · {n}','여행 목록':'Trips','수정':'Edit','이 여행 총 지출':'Total for this trip','여행 예산':'Trip budget',
+'날짜별':'By day','아직 여행이 없어요. [+ 새 여행]으로 시작해 보세요.':'No trips yet. Start with [+ New trip].','아직 기록이 없어요':'No entries yet',
+'여행을 저장했어요':'Trip saved','여행을 끝냈어요':'Trip ended','기록이 있는 여행은 지울 수 없어요':"Trips with entries can't be deleted",'여행을 지웠어요':'Trip deleted',
+'시작 날짜를 넣어 주세요':'Please enter a start date','끝 날짜가 시작보다 빠를 수 없어요':"The end date can't be before the start",'여행은 60개까지 만들 수 있어요':'You can have up to 60 trips',
+'{p} 장부별 합계':'{p} · Total by book','+ 통화 추가':'+ Add currency','지금까지':'so far',
+'다른 통화 기록은 이 환율로 동으로 바꿔 합계에 더해요. 환율을 바꾸면 이번 달 기록부터 새 환율이 적용되고, 지난달 기록은 그달 환율 그대로예요.':'Entries in other currencies are converted to dong at these rates. A new rate applies from this month on; past months keep their own rate.'
 };
 let LANG='en',langShown=null;
 function L(s,p){let o=LANG==='en'&&EN[s]!=null?EN[s]:s;if(p)for(const k in p)o=o.split('{'+k+'}').join(p[k]);return o}
@@ -504,7 +625,7 @@ const monthLbl=(y,m)=>LANG==='en'?MON_EN[m]+' '+y:y+'년 '+(m+1)+'월';
 const yearLbl=y=>LANG==='en'?String(y):y+'년';
 const dayLbl=d=>LANG==='en'?WD_EN[d.getDay()]+', '+MON_EN[d.getMonth()]+' '+d.getDate():(d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD_KO[d.getDay()]+'요일';
 const catName=c=>L(c.n);
-const LANG_SKIP='script,style,#books,#glance,#sum,#budget,#chart,#cats,#filters,#list,#bookChips,#curChips,#catGrid,#payChips,#dispChips,#bookEdit,#toast,#langChips,#summary,#catEdit,#connState';
+const LANG_SKIP='script,style,#books,#glance,#sum,#budget,#chart,#cats,#filters,#list,#bookChips,#curChips,#catGrid,#payChips,#dispChips,#bookEdit,#toast,#langChips,#summary,#catEdit,#connState,#recurEdit,#memoSug,#qInfo,#tripChips,#rateRows,#addCurSel,#tCtry,#tCur,#tRateL,#tBudSym,#tripTitle';
 function i18nStatic(){
   document.documentElement.lang=LANG==='en'?'en':'ko';document.title=L('지영 가계부');
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
@@ -563,16 +684,27 @@ function range0(v,a){
     const n=new Date(a.getFullYear(),a.getMonth()+1,0).getDate();
     for(let i=0;i<n;i++){const d=addDays(s,i);subs.push({k:ymd(d),l:(i===0||(i+1)%5===0)?String(i+1):'',full:(d.getMonth()+1)+'/'+d.getDate()+' ('+wd(d.getDay())+')'})}
     label=monthLbl(s.getFullYear(),s.getMonth());
+  }else if(v==='q'){const q0=Math.floor(a.getMonth()/3)*3;s=new Date(a.getFullYear(),q0,1);e=new Date(a.getFullYear(),q0+3,1);
+    for(let i=0;i<3;i++)subs.push({k:a.getFullYear()+'-'+pad(q0+i+1),l:LANG==='en'?MON_EN[q0+i]:(q0+i+1)+'월',full:monthLbl(a.getFullYear(),q0+i)});
+    label=LANG==='en'?'Q'+(q0/3+1)+' '+a.getFullYear():a.getFullYear()+'년 '+(q0/3+1)+'분기';
   }else{s=new Date(a.getFullYear(),0,1);e=new Date(a.getFullYear()+1,0,1);
     for(let i=0;i<12;i++)subs.push({k:a.getFullYear()+'-'+pad(i+1),l:String(i+1),full:LANG==='en'?MON_EN[i]:(i+1)+'월'});
     label=yearLbl(s.getFullYear());}
   return {s:ymd(s),e:ymd(e),sd:s,ed:e,subs,label};
 }
-function shift0(v,a,dir){if(v==='w')return addDays(a,7*dir);if(v==='m')return new Date(a.getFullYear(),a.getMonth()+dir,1);return new Date(a.getFullYear()+dir,0,1)}
+function shift0(v,a,dir){if(v==='w')return addDays(a,7*dir);if(v==='m')return new Date(a.getFullYear(),a.getMonth()+dir,1);if(v==='q')return new Date(a.getFullYear(),Math.floor(a.getMonth()/3)*3+3*dir,1);return new Date(a.getFullYear()+dir,0,1)}
 
 /* ---------- money ---------- */
 const rate=c=>c==='VND'?1:(+S.settings.rates[c]||0);
-const toBase=(a,c)=>a*rate(c);
+// 월별 환율: settings.rateHist = {'YYYY-MM': {KRW,USD,EUR}}. 기록은 그달(없으면 가장 가까운 이전 달) 환율로 계산.
+function ratesFor(d){
+  const h=S.settings.rateHist;if(!d||!h)return S.settings.rates;
+  const m=String(d).slice(0,7);let best=null,first=null;
+  for(const k in h){if(first===null||k<first)first=k;if(k<=m&&(best===null||k>best))best=k}
+  const k=best!==null?best:first;return k!==null?{...S.settings.rates,...h[k]}:S.settings.rates;
+}
+const rateOn=(c,d)=>c==='VND'?1:(+ratesFor(d)[c]||0);
+const toBase=(a,c,d)=>a*rateOn(c,d);
 const disp=()=>S.settings.display||'VND';
 function fmt(v,c,sign){const m=CUR[c]||CUR.VND;const n=Math.abs(v);
   const str=n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:m.d});
@@ -583,10 +715,145 @@ function compact(v){const c=disp();v=c==='VND'?v:v/rate(c);
   if(v>=1e6)return(v/1e6).toFixed(v>=1e7?0:1).replace(/\.0$/,'')+'M';
   if(v>=1e3)return Math.round(v/1e3)+'K';return Math.round(v)+''}
 const inRange=(list,r)=>list.filter(t=>t.d>=r.s&&t.d<r.e);
-function totals(list){let e=0,i=0;for(const t of list){const v=toBase(+t.a||0,t.c);if(t.t==='i')i+=v;else e+=v}return{e,i}}
+function totals(list){let e=0,i=0;for(const t of list){const v=toBase(+t.a||0,t.c,t.d);if(t.t==='i')i+=v;else e+=v}return{e,i}}
+const tv=t=>toBase(+t.a||0,t.c,t.d);
+const addMonth=(ym,n)=>{const[y,m]=ym.split('-').map(Number);const d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const mdLbl=s=>{const d=parseD(s);return LANG==='en'?MON_EN[d.getMonth()]+' '+d.getDate():(d.getMonth()+1)+'/'+d.getDate()};
+
+/* ---------- 생활비 풀: 그달 들어온 분담금(수입) = 그달 예산, 남은 돈은 다음 달로 이월 ---------- */
+function poolBook(){const k=S.settings.poolBook||'life';return books().some(b=>b.k===k)?k:null}
+function poolInfo(ym){
+  const pb=poolBook();if(!pb)return null;
+  const list=allTx().filter(t=>bookOf(t)===pb);
+  let start=null;for(const t of list)if(t.t==='i'){const m=t.d.slice(0,7);if(start===null||m<start)start=m}
+  if(start===null||ym<start)return null;
+  let carry=0,inc=0,exp=0;const byCat={};
+  for(const t of list){const m=t.d.slice(0,7);if(m<start||m>ym)continue;const v=tv(t);
+    if(m<ym)carry+=t.t==='i'?v:-v;
+    else if(t.t==='i'){inc+=v;byCat[t.cat]=(byCat[t.cat]||0)+v}else exp+=v}
+  return {pb,start,carry,inc,exp,byCat,left:carry+inc-exp};
+}
+function poolHtml(ym){
+  const p=poolInfo(ym);if(!p)return '';const[y,m]=ym.split('-').map(Number);
+  const avail=p.carry+p.inc,pct=avail>0?p.exp/avail:(p.exp>0?1.01:0),over=p.left<0;
+  const who=['contrib_jy','contrib_pierre'].concat(Object.keys(p.byCat).filter(k=>k!=='contrib_jy'&&k!=='contrib_pierre')).filter(k=>CAT[k])
+    .map(k=>`<span class="${p.byCat[k]?'ok-txt':'warn-txt'}">${p.byCat[k]?'✓':'·'} ${esc(catName(CAT[k]))}</span> <span class="num">${p.byCat[k]?esc(fmtB(p.byCat[k])):esc(L('아직'))}</span>`).join('<br>');
+  return `<div class="pool"><div class="row"><span class="k">${esc(L('{m} 생활비 남은 돈',{m:monthLbl(y,m-1)}))}</span><b class="num ${over?'neg':''}">${esc(fmtB(p.left))}</b></div>
+   <div class="bar ${over?'over':''}"><span style="width:${Math.min(100,pct*100).toFixed(1)}%"></span></div>
+   <div class="pool-eq num">${p.carry?esc(L('이월'))+' '+esc(fmtB(p.carry,'+'))+' · ':''}${esc(L('입금'))} ${esc(fmtB(p.inc))} · ${esc(L('지출'))} ${esc(fmtB(p.exp))}</div>
+   <div class="pool-who">${who}</div></div>`;
+}
+
+function quarterAdvice(r){
+  const pb=poolBook();if(!pb)return '';const nowM=ymd(new Date()).slice(0,7),q0=r.s.slice(0,7);
+  const months=[0,1,2].map(i=>addMonth(q0,i)).filter(m=>m<=nowM);if(!months.length)return '';
+  const list=allTx().filter(t=>bookOf(t)===pb);
+  const mon=(ms)=>{let inc=0,exp=0;const cats={},who=new Set(),seen=new Set();for(const t of list){const m=t.d.slice(0,7);if(!ms.includes(m))continue;const v=tv(t);if(t.t==='i'){inc+=v;who.add(t.cat)}else{exp+=v;seen.add(m);const k=CAT[t.cat]?t.cat:'etc';cats[k]=(cats[k]||0)+v}}return{inc,exp,cats,who,nm:Math.max(1,seen.size)}};
+  const a=mon(months);if(!a.inc&&!a.exp)return '';
+  const n=months.length,avgE=a.exp/n,avgI=a.inc/n,diff=avgI-avgE,cnt=Math.max(1,a.who.size||2);
+  const prevMs=[1,2,3].map(i=>addMonth(q0,-i)),b=mon(prevMs);
+  let up='';if(b.exp){let best=null;for(const k in a.cats){const pv=(b.cats[k]||0)/b.nm,cv=a.cats[k]/n;if(pv>0&&cv>pv){const d=(cv-pv)/pv;if(!best||d>best.d)best={k,d}}}
+    if(best)up=`<div class="qa-l">${esc(L('지난 분기보다 가장 많이 늘어난 분류'))}: <b>${esc(catName(CAT[best.k]))}</b> <span class="num" style="color:var(--danger)">+${(best.d*100).toFixed(0)}%</span></div>`}
+  const step=1e5,per=Math.ceil((-diff/cnt)/step)*step;
+  const verdict=diff<0
+    ?`<b class="warn-txt">${esc(L('매달 {v} 부족해요.',{v:fmtB(-diff)}))}</b> ${esc(L('생활비를 1인당 {v}씩 늘리기를 권장해요.',{v:fmtB(per)}))}`
+    :`<b class="ok-txt">${esc(L('매달 {v} 남아요.',{v:fmtB(diff)}))}</b> ${esc(L('지금 생활비로 충분해요.'))}`;
+  const left=poolInfo(months[months.length-1]);
+  return `<div class="pool qa"><div class="row"><span class="k">${esc(L('생활비 분석 · {n}개월 평균',{n}))}</span></div>
+   <div class="pool-eq num">${esc(L('평균 지출'))} ${esc(fmtB(avgE))} · ${esc(L('평균 입금'))} ${esc(fmtB(avgI))}</div>
+   <div class="qa-l">${verdict}</div>${up}${left?`<div class="qa-l">${esc(L('지금까지 남은 생활비'))} <b class="num">${esc(fmtB(left.left))}</b></div>`:''}</div>`;
+}
+
+/* ---------- 여행 장부: 여행 1건 = 1기간. 진행 중은 맨 위, 끝난 여행은 기간별 카드로 쌓임 ----------
+   settings.travels = [{k,n,ctry,c,s,e,bud,done}] · 기록이 어느 여행인지는 날짜로 판정,
+   날짜와 다른 여행을 고른 기록만 settings.tripTx = {기록id: 여행k} 에 따로 기억 (시트 열 추가 불필요) */
+const travels=()=>S.settings.travels||[];
+const todayK=()=>ymd(new Date());
+function trState(tr){const t=todayK();if(tr.s>t)return 'soon';if(tr.done||(tr.e&&tr.e<t))return 'end';return 'live'}
+function inferTrip(d){let best=null;for(const tr of travels())if(tr.s&&tr.s<=d&&d<=(tr.e||'9999-12-31')&&(!best||tr.s>best.s))best=tr;return best}
+function tripOfTx(t){if(bookOf(t)!==TRV)return null;const m=(S.settings.tripTx||{})[t.id];if(m){const tr=travels().find(x=>x.k===m);if(tr)return tr}return inferTrip(t.d)}
+const trTxs=k=>allTx().filter(t=>bookOf(t)===TRV&&((tripOfTx(t)||{}).k||'none')===k);
+const trSorted=()=>{const o={live:0,soon:1,end:2};return travels().slice().sort((a,b)=>o[trState(a)]-o[trState(b)]||(a.s<b.s?1:a.s>b.s?-1:0))};
+function trSum(tr,list){let base=0,loc=0;for(const t of list){if(t.t==='i')continue;const v=tv(t);base+=v;loc+=tr?(t.c===tr.c?+t.a||0:v/(rateOn(tr.c,t.d)||1)):v}return{base,loc}}
+function trDays(tr){const t=todayK();let end=trState(tr)==='live'?t:(tr.e||t);if(end<tr.s)end=tr.s;return Math.round((parseD(end)-parseD(tr.s))/864e5)+1}
+function trDates(tr){const y=tr.s.slice(0,4)!==todayK().slice(0,4);return(y?tr.s.slice(0,4)+'/':'')+mdLbl(tr.s)+' ~ '+(tr.e?mdLbl(tr.e):'')}
+const curLbl=c=>L((CUR[c]||CUR.VND).n);
+const trTag=st=>`<span class="tag ${st}">${esc(L({live:'진행 중',soon:'예정',end:'끝남'}[st]))}</span>`;
+function trAmt(tr,s){return tr&&tr.c!==disp()?`<b class="num">${esc(fmt(s.loc,tr.c))}</b><small class="num">≈ ${esc(fmtB(s.base))}</small>`:`<b class="num">${esc(fmtB(s.base))}</b>`}
+function trSub(tr){const st=trState(tr),a=[trDates(tr),curLbl(tr.c)];if(st==='live')a.push(L('{n}일째',{n:trDays(tr)}));else if(st==='end')a.push(L('{n}일',{n:trDays(tr)}));return a.join(' · ')}
+function trCard(tr){const st=trState(tr),s=trSum(tr,trTxs(tr.k));let bud='';
+  if(+tr.bud>0){const p=s.loc/tr.bud;bud=`<div class="bar ${p>1?'over':''}"><span style="width:${Math.min(100,p*100).toFixed(1)}%"></span></div>`}
+  return `<button type="button" class="trv ${st}" data-trv="${esc(tr.k)}"><span class="t"><b>${esc(tr.n)}${trTag(st)}</b><small>${esc(trSub(tr))}</small></span><span class="a">${trAmt(tr,s)}</span>${bud}</button>`}
+let trvSel=null;
+function renderTravel(el){
+  if(trvSel&&(trvSel==='none'||travels().some(x=>x.k===trvSel))){el.innerHTML=trDetail(trvSel);return}
+  trvSel=null;
+  const list=trSorted(),act=list.filter(x=>trState(x)!=='end'),old=list.filter(x=>trState(x)==='end');
+  let h=`<h2 class="sec-t" style="margin:0;font-size:calc(15px*var(--fs,1));color:var(--ink)">${esc(bookLbl(TRV))}</h2>`;
+  if(!list.length)h+=`<p class="note">${esc(L('아직 여행이 없어요. [+ 새 여행]으로 시작해 보세요.'))}</p>`;
+  h+=act.map(trCard).join('')+`<button type="button" class="btn" data-trnew="1">${esc(L('+ 새 여행'))}</button>`;
+  const none=trTxs('none');
+  if(none.length)h+=`<button type="button" class="trv" data-trv="none"><span class="t"><b>${esc(L('여행 미지정'))}</b><small>${esc(L(none.length===1?'1건':'{n}건',{n:none.length}))}</small></span><span class="a">${trAmt(null,trSum(null,none))}</span></button>`;
+  if(old.length)h+=`<h3 class="sec-t" style="margin:6px 0 0">${esc(L('지난 여행'))}</h3>`+old.map(trCard).join('');
+  const y=todayK().slice(0,4),yl=travels().filter(x=>x.s.slice(0,4)===y);
+  if(yl.length){const tot=yl.reduce((a,x)=>a+trSum(x,trTxs(x.k)).base,0);
+    h+=`<div class="sm-tot" style="grid-template-columns:1fr"><div class="main"><span class="k">${esc(L('올해 여행 합계 · {n}번',{n:yl.length}))}</span><b class="num">${esc(fmtB(tot))}</b></div></div>`}
+  el.innerHTML=h;
+}
+function trDetail(k){
+  const tr=k==='none'?null:travels().find(x=>x.k===k),st=tr?trState(tr):'';
+  const list=trTxs(k).sort((a,b)=>a.d===b.d?(b.ts||0)-(a.ts||0):(a.d<b.d?1:-1)),s=trSum(tr,list),exp=list.filter(t=>t.t!=='i');
+  const lc=tr?tr.c:disp(),lf=v=>tr?fmt(v,tr.c):fmtB(v);
+  let h=`<div class="trv-hd"><button type="button" class="today-btn" data-trback="1">← ${esc(L('여행 목록'))}</button>${tr?`<span class="actions"><button type="button" class="btn ghost sm" data-tredit="${esc(k)}">${esc(L('수정'))}</button>${st==='live'?`<button type="button" class="btn sm" data-trend="${esc(k)}">${esc(L('여행 끝내기'))}</button>`:''}</span>`:''}</div>`;
+  h+=`<div><h2 class="sec-t" style="margin:0;font-size:calc(17px*var(--fs,1));color:var(--ink)">${esc(tr?tr.n:L('여행 미지정'))}${tr?trTag(st):''}</h2>${tr?`<p class="note">${esc(trSub(tr))}</p>`:''}</div>`;
+  const days=tr?trDays(tr):0;
+  h+=`<div class="sm-tot"><div class="main"><span class="k">${esc(L('이 여행 총 지출'))}</span><b class="num">${esc(lf(s.loc))}</b><small>${tr&&lc!==disp()?'≈ '+esc(fmtB(s.base))+' · ':''}${days?esc(L('하루 평균'))+' '+esc(lf(s.loc/days)):''}</small></div><div class="side"><span class="k">${esc(L('기록 수'))}</span><b class="num ink">${esc(L(list.length===1?'1건':'{n}건',{n:list.length}))}</b></div></div>`;
+  if(tr&&+tr.bud>0){const p=s.loc/tr.bud;
+    h+=`<div class="budget"><div class="row"><span>${esc(L('여행 예산'))} <span class="num">${esc(fmt(+tr.bud,tr.c))}</span> · <span class="num">${(p*100).toFixed(0)}%</span></span><span class="num" style="color:${p>1?'var(--danger)':'var(--muted)'}">${p>1?esc(L('초과'))+' '+esc(fmt(s.loc-tr.bud,tr.c)):esc(L('남은 금액'))+' '+esc(fmt(tr.bud-s.loc,tr.c))}</span></div><div class="bar ${p>1?'over':''}"><span style="width:${Math.min(100,p*100).toFixed(1)}%"></span></div></div>`}
+  if(!list.length)return h+`<p class="note">${esc(L('아직 기록이 없어요'))}</p>`;
+  const cm={};for(const t of exp){const ck=CAT[t.cat]?t.cat:'etc';(cm[ck]=cm[ck]||[]).push(t)}
+  const crow=Object.entries(cm).map(([ck,l])=>[ck,trSum(tr,l).loc]).sort((a,b)=>b[1]-a[1]);
+  if(crow.length)h+=`<div><h3 class="sec-t">${esc(L('분류별 지출'))}</h3>`+crow.map(([ck,v])=>{const c=CAT[ck],p=s.loc?v/s.loc*100:0;
+    return `<div class="cat-row" style="--c:${c.c}"><span class="badge">${esc(catName(c)[0])}</span><span class="nm"><b>${esc(catName(c))} <em>${p.toFixed(p<10?1:0)}%</em></b><span class="mini"><span style="width:${p.toFixed(1)}%"></span></span></span><span class="amt num">${esc(lf(v))}</span></div>`}).join('')+`</div>`;
+  const groups=[];let g=null;for(const t of list){if(!g||g.d!==t.d){g={d:t.d,items:[]};groups.push(g)}g.items.push(t)}
+  h+=`<div><h3 class="sec-t">${esc(L('날짜별'))}</h3>`+groups.map(g=>{const dv=trSum(tr,g.items).loc;
+    return `<div class="day"><div class="day-h"><span>${esc(dayLbl(parseD(g.d)))}</span><span class="num">${dv?'-'+esc(lf(dv)):''}</span></div>`+g.items.map(t=>txHtml(t)).join('')+`</div>`}).join('')+`</div>`;
+  return h;
+}
+function endTrip(k){const tr=travels().find(x=>x.k===k);if(!tr)return;const t=todayK();tr.done=1;if(!tr.e||tr.e>t)tr.e=t<tr.s?tr.s:t;setSettings();render();toast('여행을 끝냈어요')}
+// 전체 탭: 그 기간 장부별 합계 (개인 + 생활비 + 여행별) 한 번에
+function booksTotalHtml(cur,r){
+  const exp=cur.filter(t=>t.t!=='i');if(!exp.length)return '';let tot=0;const rows=[];
+  for(const b of books()){const l=exp.filter(t=>bookOf(t)===b.k);if(!l.length)continue;
+    if(b.k===TRV){const m={};for(const t of l){const tr=tripOfTx(t),k=tr?tr.k:'none';(m[k]=m[k]||{tr,v:0}).v+=tv(t)}
+      for(const k in m){rows.push([bookLbl(b.k)+' · '+(m[k].tr?m[k].tr.n:L('여행 미지정')),m[k].v]);tot+=m[k].v}}
+    else{const v=l.reduce((s,t)=>s+tv(t),0);rows.push([bookLbl(b.k),v]);tot+=v}}
+  if(!rows.length)return '';
+  return `<div class="trip-split"><div class="row"><span class="k">${esc(L('{p} 장부별 합계',{p:r.label}))}</span><b class="num">${esc(fmtB(tot))}</b></div>`+rows.map(([n,v])=>`<div class="ts-row"><span>${esc(n)}</span><span class="num">${esc(fmtB(v))}</span></div>`).join('')+`</div>`;
+}
+// 환율 바꾸기: 이번 달부터 적용(rateHist), 새 통화는 그냥 추가
+function applyRates(nr){const or=S.settings.rates,ym=todayK().slice(0,7);
+  const chg=Object.keys(nr).some(c=>or[c]!=null&&Math.abs((+or[c]||0)-nr[c])>1e-9);
+  if(chg){const h=S.settings.rateHist||(S.settings.rateHist={});if(!Object.keys(h).length)h['0000-00']={...or};h[ym]={...or,...(h[ym]||{}),...nr}}
+  S.settings.rates={...or,...nr}}
+
+/* ---------- 매달 반복 지출: 그날이 지나면 '기록할까요?' 카드 ---------- */
+const recurs=()=>S.settings.recur||[];
+function recurDue(){const now=new Date(),ym=ymd(now).slice(0,7),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  return recurs().filter(x=>(x.last||'')<ym&&now.getDate()>=Math.min(x.day||1,dim)&&(bookSel==='all'||x.b===bookSel))}
+function recurHtml(){const due=recurDue();if(!due.length)return '';
+  return `<div class="recur-due">`+due.map(x=>{const c=CAT[x.cat]||CAT.etc;return `<div class="rd"><span class="badge" style="--c:${c.c}">${esc(catName(c)[0])}</span><span class="t"><b>${esc(x.m||catName(c))} · <span class="num">${esc(fmt(+x.a,x.c))}</span></b><small>${esc(L('매달 {d}일',{d:x.day}))} · ${esc(bookLbl(x.b))} · ${esc(L('기록할까요?'))}</small></span><span class="rd-b"><button type="button" class="btn sm" data-rok="${esc(x.k)}">${esc(L('기록'))}</button><button type="button" class="btn ghost sm" data-rskip="${esc(x.k)}">${esc(L('건너뛰기'))}</button></span></div>`}).join('')+`</div>`}
+function recurAct(k,ok){const x=recurs().find(r=>r.k===k);if(!x)return;const now=new Date(),ym=ymd(now).slice(0,7);
+  if(ok){const dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();const d=ym+'-'+pad(Math.min(x.day||1,dim));
+    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    putTx(id,{d,b:x.b,t:x.t||'e',a:+x.a,c:x.c,cat:x.cat,pay:x.pay||'',m:x.m||'',ts:Date.now()});}
+  x.last=ym;setSettings();render();toast(ok?'저장했어요':'이번 달은 건너뛰었어요')}
+
+/* ---------- 메모: 자주 쓰는 메모 추천 ---------- */
+function memoStats(){const m={};for(const t of allTx()){const k=(t.m||'').trim();if(!k)continue;const o=m[k]||(m[k]={m:k,n:0,ts:0,cat:t.cat,t:t.t});o.n++;if((t.ts||0)>=o.ts){o.ts=t.ts||0;o.cat=t.cat;o.t=t.t}}return Object.values(m)}
 
 /* ---------- sync with Google Sheets (Apps Script web app) ---------- */
-function txView(t){const c=CAT[t.cat]||CAT.etc;return{book:bookName(bookOf(t)),type:t.t==='i'?'수입':'지출',cat:c.n,pay:PAYN[t.pay]||'',vnd:Math.round(toBase(+t.a||0,t.c))}}
+function txView(t){const c=CAT[t.cat]||CAT.etc;return{book:bookName(bookOf(t)),type:t.t==='i'?'수입':'지출',cat:c.n,pay:PAYN[t.pay]||'',vnd:Math.round(toBase(+t.a||0,t.c,t.d))}}
 function queue(op){
   if(op.op==='put'||op.op==='del'){const id=op.op==='put'?op.tx.id:op.id;outbox=outbox.filter(o=>!((o.op==='put'&&o.tx.id===id)||(o.op==='del'&&o.id===id)))}
   if(op.op==='set')outbox=outbox.filter(o=>o.op!=='set');
@@ -626,7 +893,8 @@ async function sync(){
       const batch=outbox.slice();
       const j=await api({ops:batch});
       outbox=outbox.filter(o=>!batch.includes(o));saveOut();
-      if(j.settings&&!outbox.some(o=>o.op==='set'))S.settings=normSettings(j.settings);
+      if(j.settings&&!outbox.some(o=>o.op==='set')){S.settings=normSettings(j.settings);
+        if(!j.settings.travelV1)queue({op:'set',settings:clone(S.settings)})} // 여행 장부 추가를 시트에도 저장
       const tx={};(j.tx||[]).forEach(r=>{if(r.id&&r.d)tx[r.id]=fromRow(r)});
       outbox.forEach(o=>applyOp(tx,o));
       S.tx=tx;saveState();render();
@@ -673,7 +941,7 @@ async function connectTo(url,token){
 }
 
 /* ---------- render ---------- */
-function render(){syncCats();syncLang();$('#chart').hidden=view==='d';fixBookSel();renderBooks();renderGlance();renderPeriod();renderList()}
+function render(){syncCats();syncLang();$('#chart').hidden=view==='d';fixBookSel();document.body.dataset.trvbook=bookSel===TRV?'1':'';renderBooks();renderGlance();renderPeriod();renderList()}
 const bookLbl=k=>L(bookName(k));
 function renderBooks(){$('#books').innerHTML=books().concat([{k:'all',n:'전체'}]).map(b=>`<button data-book="${esc(b.k)}" aria-pressed="${bookSel===b.k}">${esc(L(b.n))}</button>`).join('')}
 function renderGlance(){
@@ -687,26 +955,36 @@ function renderGlance(){
 const SMS=[];const smSec=(t,b)=>{SMS.push({t,b});return ''};
 function renderSummary(cur,prev,T,r){
   const el=$('#summary');document.body.dataset.sm='';
-  let h=`<h2 class="sec-t" style="margin:0;font-size:calc(15px*var(--fs,1));color:var(--ink)">${esc(L('요약'))} · ${esc(r.label)}</h2>`;
+  if(bookSel===TRV){renderTravel(el);return}
+  let h=recurHtml()+`<h2 class="sec-t" style="margin:0;font-size:calc(15px*var(--fs,1));color:var(--ink)">${esc(L('요약'))} · ${esc(r.label)}</h2>`;
+  const pb=poolBook(),showPool=pb&&(bookSel===pb||bookSel==='all');
+  if(showPool&&view==='m')h+=poolHtml(r.s.slice(0,7));
+  if(showPool&&view==='q')h+=quarterAdvice(r);
+  if(bookSel==='all'&&view!=='d')h+=booksTotalHtml(cur,r);
   if(!cur.length){el.innerHTML=h+`<p class="note">${esc(L('이 기간에는 기록이 없어요'))}</p>`;return}
   const exp=cur.filter(t=>t.t!=='i'),inc=cur.filter(t=>t.t==='i'),P=totals(prev);
-  const group=(list,key)=>{const m={};for(const t of list){const k=key(t);const o=m[k]||(m[k]={v:0,n:0});o.v+=toBase(+t.a||0,t.c);o.n++}return Object.entries(m).sort((a,b)=>b[1].v-a[1].v)};
-  const pc={};for(const t of prev){if(t.t==='i')continue;const k=CAT[t.cat]?t.cat:'etc';pc[k]=(pc[k]||0)+toBase(+t.a||0,t.c)}
-  const pName=L({d:'어제',w:'지난주',m:'지난달',y:'작년'}[view]);
+  const group=(list,key)=>{const m={};for(const t of list){const k=key(t);const o=m[k]||(m[k]={v:0,n:0});o.v+=toBase(+t.a||0,t.c,t.d);o.n++}return Object.entries(m).sort((a,b)=>b[1].v-a[1].v)};
+  const pc={};for(const t of prev){if(t.t==='i')continue;const k=CAT[t.cat]?t.cat:'etc';pc[k]=(pc[k]||0)+toBase(+t.a||0,t.c,t.d)}
+  const pName=L({d:'어제',w:'지난주',m:'지난달',q:'지난 분기',y:'작년'}[view]);
   const chg=(v,p)=>{if(!p)return L('새로 생김');const d=(v-p)/p*100;return(d>=0?'▲ ':'▼ ')+Math.abs(d).toFixed(0)+'%'};
   h+=`<div class="sm-tot"><div class="main"><span class="k">${esc(r.label)} · ${esc(L('총 지출'))}</span><b class="num">${esc(fmtB(T.e))}</b><small>${esc(pName)} ${esc(fmtB(P.e))}${P.e?' · '+esc(chg(T.e,P.e)):''}</small></div><div class="side"><span class="k">${esc(L('수입'))}</span><b class="num inc">${esc(fmtB(T.i))}</b><small>${esc(L('{n}건',{n:cur.length}))}</small></div></div>`;
   const bars=(rows,total,lbl,o)=>{o=o||{};const max=rows.length?rows[0][1].v:0;return rows.map(([k,x])=>{
     const p=total?x.v/total*100:0,w=max?x.v/max*100:0,nm=lbl(k)||'';
-    const sub=L(x.n===1?'1건':'{n}건',{n:x.n})+(o.cmp?' · '+(o.cmp[k]?pName+' '+chg(x.v,o.cmp[k]):L('새로 생김')):'');
+    const sub=L(x.n===1?'1건':'{n}건',{n:x.n})+(o.cmp?' · '+(o.cmp[k]?pName+' '+chg(x.v,o.cmp[k]):L('새로 생김')):'')+(o.avg&&o.avg[k]?' · '+L('3개월 평균')+' '+chg(x.v,o.avg[k]):'')+(o.mavg?' · '+L('월평균')+' '+fmtB(x.v/o.mavg):'');
     const gk=o.kind+'|'+k,ex=smOpen===gk;
     return `<button type="button" class="cat-row sm-row" data-grp="${esc(gk)}" aria-expanded="${ex}" title="${esc(nm)} · ${esc(fmtB(x.v))} · ${p.toFixed(1)}%"><span class="badge" style="--c:${o.color?o.color(k):'var(--muted)'}">${esc(nm[0]||'')}</span><span class="nm"><b>${esc(nm)} <em>${p.toFixed(p<10?1:0)}%</em></b><span class="track"><span style="width:${w.toFixed(1)}%"></span></span><small>${esc(sub)} <span class="car">${ex?'▴':'▾'}</span></small></span><span class="amt num">${esc(fmtB(x.v))}</span></button>`+(ex?`<div class="sm-tx">${o.src.filter(t=>o.key(t)===k).sort((a,b)=>a.d===b.d?(b.ts||0)-(a.ts||0):(a.d<b.d?1:-1)).map(t=>txHtml(t,1)).join('')}</div>`:'')}).join('')};  const catRows=group(exp,t=>CAT[t.cat]?t.cat:'etc');
-  if(catRows.length)h+=smSec(('분류별 지출'),bars(catRows,T.e,k=>catName(CAT[k]),{kind:'c',src:exp,key:t=>CAT[t.cat]?t.cat:'etc',cmp:P.e?pc:null,color:k=>CAT[k].c}));
+  let avg=null,mavg=0;
+  if(view==='m'){const ms=r.s.slice(0,7),from=addMonth(ms,-3);avg={};const seen=new Set();
+    for(const t of txs()){if(t.t==='i')continue;const m=t.d.slice(0,7);if(m<from||m>=ms)continue;const k=CAT[t.cat]?t.cat:'etc';avg[k]=(avg[k]||0)+tv(t);seen.add(m)}
+    if(!seen.size)avg=null;else for(const k in avg)avg[k]/=seen.size}
+  if(view==='q'){const todayK=ymd(new Date());mavg=todayK>=r.s&&todayK<r.e?new Date().getMonth()%3+1:3}
+  if(catRows.length)h+=smSec(('분류별 지출'),bars(catRows,T.e,k=>catName(CAT[k]),{kind:'c',src:exp,key:t=>CAT[t.cat]?t.cat:'etc',cmp:P.e?pc:null,avg,mavg,color:k=>CAT[k].c}));
   if(bookSel==='all'&&books().length>1&&exp.length)h+=smSec(('장부별 지출'),bars(group(exp,bookOf),T.e,k=>bookLbl(k),{kind:'b',src:exp,key:bookOf}));
   if(exp.length)h+=smSec(('결제 수단별 지출'),bars(group(exp,t=>PAYN[t.pay]?t.pay:'none'),T.e,k=>k==='none'?L('결제 수단 없음'):L(PAYN[k]),{kind:'p',src:exp,key:t=>PAYN[t.pay]?t.pay:'none'}));
   if(inc.length)h+=smSec(('분류별 수입'),bars(group(inc,t=>CAT[t.cat]?t.cat:'refund'),T.i,k=>catName(CAT[k]),{kind:'i',src:inc,key:t=>CAT[t.cat]?t.cat:'refund',color:k=>CAT[k].c}));
-  const top=exp.slice().sort((a,b)=>toBase(+b.a||0,b.c)-toBase(+a.a||0,a.c)).slice(0,5);
+  const top=exp.slice().sort((a,b)=>toBase(+b.a||0,b.c,b.d)-toBase(+a.a||0,a.c,a.d)).slice(0,5);
   if(top.length)h+=smSec(('가장 큰 지출'),`<div class="top5">`+top.map(t=>{const c=CAT[t.cat]||CAT.etc,d=parseD(t.d);
-    return `<div class="t5"><span class="num d">${LANG==='en'?MON_EN[d.getMonth()]+' '+d.getDate():(d.getMonth()+1)+'/'+d.getDate()}</span><span class="m">${esc(t.m||catName(c))}<small> · ${esc(catName(c))}</small></span><b class="num">${esc(fmtB(toBase(+t.a||0,t.c)))}</b></div>`}).join('')+`</div>`);
+    return `<div class="t5"><span class="num d">${LANG==='en'?MON_EN[d.getMonth()]+' '+d.getDate():(d.getMonth()+1)+'/'+d.getDate()}</span><span class="m">${esc(t.m||catName(c))}<small> · ${esc(catName(c))}</small></span><b class="num">${esc(fmtB(toBase(+t.a||0,t.c,t.d)))}</b></div>`}).join('')+`</div>`);
   smSec('전체 내역','');
   const tabs=SMS.splice(0);
   tabs.sort((a,b)=>(b.t==='전체 내역')-(a.t==='전체 내역'));
@@ -726,9 +1004,9 @@ function renderPeriod(){
   if(isNow&&tb)tb.remove();
   if(tb)tb.textContent=L('오늘');
   let units,unitName;
-  if(view==='y'){units=isNow?new Date().getMonth()+1:12;unitName='한 달'}
+  if(view==='y'||view==='q'){units=view==='y'?(isNow?new Date().getMonth()+1:12):(isNow?new Date().getMonth()%3+1:3);unitName='한 달'}
   else{units=Math.round(isNow?(parseD(todayK)-r.sd)/864e5+1:(r.ed-r.sd)/864e5);unitName='하루'}
-  const pName=L({d:'어제',w:'지난주',m:'지난달',y:'작년'}[view]),net=T.i-T.e;
+  const pName=L({d:'어제',w:'지난주',m:'지난달',q:'지난 분기',y:'작년'}[view]),net=T.i-T.e;
   let split='';
   if(bookSel==='all'&&books().length>1){
     split=`<div class="split" style="margin-top:2px">`+books().map(b=>{const v=totals(cur.filter(t=>bookOf(t)===b.k)).e;const p=T.e?v/T.e*100:0;
@@ -739,30 +1017,36 @@ function renderPeriod(){
     <span class="meta">${view==='d'?'':esc(L(unitName+' 평균'))+' <span class="num">'+esc(fmtB(units?T.e/units:0))+'</span> · '}${esc(pName)} <span class="num">${esc(fmtB(P.e))}</span>${diffTxt(T.e,P.e,isNow)}</span>
     <div class="trio" style="margin-top:6px"><div><div class="k">${L('수입')}</div><div class="v inc num">${esc(fmtB(T.i))}</div></div></div>${split}`;
   const bg=S.settings.budgets||{};
-  const b=bookSel==='all'?books().reduce((s,x)=>s+(+bg[x.k]||0),0):(+bg[bookSel]||0),bud=$('#budget');
-  if(b>0&&(view==='m'||view==='y')){
-    const lim=view==='m'?b:b*12,pct=T.e/lim;bud.hidden=false;
-    bud.innerHTML=`<div class="row"><span>${L(view==='m'?'이번 달 예산':'올해 예산')} <span class="num">${esc(fmtB(lim))}</span></span><span class="num" style="color:${pct>1?'var(--danger)':'var(--muted)'}">${pct>1?L('초과')+' '+esc(fmtB(T.e-lim)):L('남은 금액')+' '+esc(fmtB(lim-T.e))}</span></div><div class="bar ${pct>1?'over':''}"><span style="width:${Math.min(100,pct*100).toFixed(1)}%"></span></div>`;
+  const pbk=poolBook(),pinfo=pbk&&view==='m'?poolInfo(r.s.slice(0,7)):null;
+  const b=bookSel==='all'?books().reduce((s,x)=>s+(x.k===pbk&&pinfo?0:(+bg[x.k]||0)),0):(+bg[bookSel]||0),bud=$('#budget');
+  if(pinfo&&bookSel===pbk){bud.hidden=false;bud.innerHTML=poolHtml(r.s.slice(0,7))}
+  else if(b>0&&(view==='m'||view==='y'||view==='q')){
+    const lim=view==='m'?b:view==='q'?b*3:b*12,pct=T.e/lim;bud.hidden=false;
+    bud.innerHTML=`<div class="row"><span>${L(view==='m'?'이번 달 예산':view==='q'?'이번 분기 예산':'올해 예산')} <span class="num">${esc(fmtB(lim))}</span></span><span class="num" style="color:${pct>1?'var(--danger)':'var(--muted)'}">${pct>1?L('초과')+' '+esc(fmtB(T.e-lim)):L('남은 금액')+' '+esc(fmtB(lim-T.e))}</span></div><div class="bar ${pct>1?'over':''}"><span style="width:${Math.min(100,pct*100).toFixed(1)}%"></span></div>`;
   }else bud.hidden=true;
-  const by={};for(const t of cur){if(t.t==='i')continue;const k=view==='y'?t.d.slice(0,7):t.d;by[k]=(by[k]||0)+toBase(+t.a||0,t.c)}
+  const by={};for(const t of cur){if(t.t==='i')continue;const k=(view==='y'||view==='q')?t.d.slice(0,7):t.d;by[k]=(by[k]||0)+toBase(+t.a||0,t.c,t.d)}
   const vals=r.subs.map(s=>by[s.k]||0),nice=niceMax(Math.max(...vals,0));
-  const curSub=view==='y'?todayK.slice(0,7):todayK,gap=view==='m'?'2px':'6px';
-  $('#chart').innerHTML=`<div class="chart-head"><span>${L(view==='y'?'월별 지출':'일별 지출')}</span><span>${L(filt.sub?'막대를 다시 누르면 선택 해제':'막대를 누르면 그때 내역만 보여요')}</span></div>
+  const curSub=(view==='y'||view==='q')?todayK.slice(0,7):todayK,gap=view==='m'?'2px':'6px';
+  $('#chart').innerHTML=`<div class="chart-head"><span>${L((view==='y'||view==='q')?'월별 지출':'일별 지출')}</span><span>${L(filt.sub?'막대를 다시 누르면 선택 해제':'막대를 누르면 그때 내역만 보여요')}</span></div>
    <div class="plot" style="--gap:${gap}">${nice?`<div class="grid" style="bottom:100%"><span class="num">${esc(compact(nice))}</span></div><div class="grid" style="bottom:50%"><span class="num">${esc(compact(nice/2))}</span></div>`:''}
    ${r.subs.map((s,i)=>`<button class="col ${s.k===curSub?'cur':''} ${filt.sub===s.k?'sel':''}" data-sub="${s.k}" aria-label="${esc(s.full)} ${esc(fmtB(vals[i]))}" title="${esc(s.full)} · ${esc(fmtB(vals[i]))}"><i style="height:${nice?(vals[i]/nice*100).toFixed(1):0}%"></i></button>`).join('')}</div>
    <div class="xl" style="--gap:${gap}">${r.subs.map(s=>`<span class="${s.k===curSub?'cur':''}">${esc(s.l)}</span>`).join('')}</div>`;
-  const cs={};for(const t of cur){if(t.t==='i')continue;cs[t.cat]=(cs[t.cat]||0)+toBase(+t.a||0,t.c)}
+  const cs={};for(const t of cur){if(t.t==='i')continue;cs[t.cat]=(cs[t.cat]||0)+toBase(+t.a||0,t.c,t.d)}
   const rows=Object.entries(cs).sort((a,b)=>b[1]-a[1]);
   $('#cats').innerHTML=rows.length?`<h3 class="sec-t">${L('분류별 지출')}</h3>`+rows.map(([k,v])=>{const c=CAT[k]||CAT.etc;const p=T.e?v/T.e*100:0;
     return `<button class="cat-row" data-cat="${esc(k)}" aria-pressed="${filt.cat===k}" style="--c:${c.c}"><span class="badge">${esc(catName(c)[0])}</span><span class="nm"><b>${esc(catName(c))} <em>${p.toFixed(p<10?1:0)}%</em></b><span class="mini"><span style="width:${p.toFixed(1)}%"></span></span></span><span class="amt num">${esc(fmtB(v))}</span></button>`}).join(''):'';
   $('#cats').hidden=true;renderSummary(cur,inRange(list,pr),T,r);
 }
 function txHtml(t,wd){const c=CAT[t.cat]||CAT.etc;let dl='';if(wd){const d=parseD(t.d);dl=(LANG==='en'?MON_EN[d.getMonth()]+' '+d.getDate():(d.getMonth()+1)+'/'+d.getDate())+' · '}
-  return `<button class="tx" data-id="${esc(t.id)}" style="--c:${c.c}"><span class="badge">${esc(catName(c)[0])}</span><span class="t"><b>${esc(t.m||catName(c))}</b><small>${dl}${bookSel==='all'&&books().length>1?esc(bookLbl(bookOf(t)))+' · ':''}${esc(catName(c))}${t.pay?' · '+esc(L(PAYN[t.pay]||'')):''}</small></span><span class="a"><b class="num ${t.t==='i'?'inc':''}">${t.t==='i'?'+':'-'}${esc(fmt(+t.a,t.c))}</b>${t.c!==disp()?`<small class="num">≈ ${esc(fmtB(toBase(+t.a,t.c)))}</small>`:''}</span></button>`}
+  return `<button class="tx" data-id="${esc(t.id)}" style="--c:${c.c}"><span class="badge">${esc(catName(c)[0])}</span><span class="t"><b>${esc(t.m||catName(c))}</b><small>${dl}${bookSel==='all'&&books().length>1?esc(bookLbl(bookOf(t)))+' · ':''}${esc(catName(c))}${t.pay?' · '+esc(L(PAYN[t.pay]||'')):''}</small></span><span class="a"><b class="num ${t.t==='i'?'inc':''}">${t.t==='i'?'+':'-'}${esc(fmt(+t.a,t.c))}</b>${t.c!==disp()?`<small class="num">≈ ${esc(fmtB(toBase(+t.a,t.c,t.d)))}</small>`:''}</span></button>`}
 function renderList0(){
   const r=range(view,anchor);let cur=inRange(txs(),r);
-  if(filt.sub)cur=cur.filter(t=>view==='y'?t.d.slice(0,7)===filt.sub:t.d===filt.sub);
-  if(filt.cat)cur=cur.filter(t=>t.cat===filt.cat&&t.t!=='i');
+  const q=($('#qMemo').value||'').trim().toLowerCase(),qi=$('#qInfo');
+  if(q){cur=txs().filter(t=>(t.m||'').toLowerCase().includes(q)||catName(CAT[t.cat]||CAT.etc).toLowerCase().includes(q));
+    const T=totals(cur);qi.hidden=false;qi.innerHTML=esc(L('전체 기간에서 {n}건',{n:cur.length}))+(T.e?' · '+esc(L('지출'))+' <b class="num">'+esc(fmtB(T.e))+'</b>':'')+(T.i?' · '+esc(L('수입'))+' <b class="num">'+esc(fmtB(T.i))+'</b>':'')}
+  else{qi.hidden=true;
+  if(filt.sub)cur=cur.filter(t=>(view==='y'||view==='q')?t.d.slice(0,7)===filt.sub:t.d===filt.sub);
+  if(filt.cat)cur=cur.filter(t=>t.cat===filt.cat&&t.t!=='i');}
   cur.sort((a,b)=>a.d===b.d?(b.ts||0)-(a.ts||0):(a.d<b.d?1:-1));
   const f=[];
   if(filt.sub){const s=r.subs.find(x=>x.k===filt.sub);f.push(`<button class="chip-f" data-clear="sub">${esc(s?s.full:filt.sub)} ✕</button>`)}
@@ -786,7 +1070,7 @@ function fitNums(){document.querySelectorAll('.sum .big,.tile .val,.sm-tot b').f
 let fitQ=0;new MutationObserver(()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;fitNums()})}).observe(document.body,{childList:true,subtree:true,characterData:true});addEventListener('resize',fitNums);
 /* ---------- interactions ---------- */
 function savePref(){lsSet(K_PREF,{view,book:bookSel})}
-function pickBook(k){bookSel=k;filt={sub:null,cat:null};listLimit=200;savePref();render()}
+function pickBook(k){bookSel=k;trvSel=null;filt={sub:null,cat:null};listLimit=200;savePref();render()}
 $('#books').addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(b)pickBook(b.dataset.book)});
 $('#sum').addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(b)pickBook(b.dataset.book)});
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;filt={sub:null,cat:null};listLimit=200;savePref();render()});
@@ -801,7 +1085,14 @@ function setPage(p){if(p==='ls'){p='sm';smTab='전체 내역'}curPage=p;document
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;setPage(b.dataset.pg);render()});
 setPage(curPage);
 $('#listTg').onclick=()=>{listOpen=!listOpen;renderList()};
-$('#summary').addEventListener('click',e=>{const tb=e.target.closest('[data-smtab]');const pk=e.target.closest('[data-smpick]');if(pk){smPickOpen=!smPickOpen;renderPeriod();return}if(tb){smTab=tb.dataset.smtab;smPickOpen=false;if(smTab==='전체 내역')listOpen=true;renderPeriod();renderList();return}
+$('#qMemo').addEventListener('input',()=>{listLimit=200;renderList()});
+$('#summary').addEventListener('click',e=>{
+  const tcard=e.target.closest('[data-trv]');if(tcard){trvSel=tcard.dataset.trv;renderPeriod();window.scrollTo(0,0);return}
+  if(e.target.closest('[data-trback]')){trvSel=null;renderPeriod();return}
+  if(e.target.closest('[data-trnew]')){openTrip(null,'sm');return}
+  const ted=e.target.closest('[data-tredit]');if(ted){openTrip(ted.dataset.tredit,'sm');return}
+  const ten=e.target.closest('[data-trend]');if(ten){endTrip(ten.dataset.trend);return}
+  const rb=e.target.closest('[data-rok],[data-rskip]');if(rb){recurAct(rb.dataset.rok||rb.dataset.rskip,!!rb.dataset.rok);return}const tb=e.target.closest('[data-smtab]');const pk=e.target.closest('[data-smpick]');if(pk){smPickOpen=!smPickOpen;renderPeriod();return}if(tb){smTab=tb.dataset.smtab;smPickOpen=false;if(smTab==='전체 내역')listOpen=true;renderPeriod();renderList();return}
   const tx=e.target.closest('.tx');if(tx){const t=S.tx[tx.dataset.id];if(t)openEntry({...t,id:tx.dataset.id});return}
   const b=e.target.closest('[data-grp]');if(!b)return;smOpen=smOpen===b.dataset.grp?null:b.dataset.grp;renderPeriod()});$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-clear]');if(!b)return;filt[b.dataset.clear]=null;renderPeriod();renderList()});
 $('#list').addEventListener('click',e=>{
@@ -815,11 +1106,13 @@ let F=null;
 var catOpen=false;function openEntry(t){catOpen=false;
   let defDate=ymd(new Date());if(!t&&filt.sub&&filt.sub.length===10)defDate=filt.sub;
   const defBook=bookSel!=='all'?bookSel:(books().some(b=>b.k===S.settings.lastBook)?S.settings.lastBook:books()[0].k);
-  F=t?{id:t.id,b:bookOf(t),t:t.t,c:t.c,cat:t.cat,pay:t.pay||'',d:t.d,m:t.m||'',a:t.a,ts:t.ts}
-     :{id:null,b:defBook,t:'e',c:S.settings.lastCur||'VND',cat:'food',pay:'',d:defDate,m:'',a:''};
+  F=t?{id:t.id,b:bookOf(t),t:t.t,c:t.c,cat:t.cat,pay:t.pay||'',d:t.d,m:t.m||'',a:t.a,ts:t.ts,trip:(tripOfTx(t)||{}).k||null}
+     :{id:null,b:defBook,t:'e',c:CUR[S.settings.lastCur]?S.settings.lastCur:'VND',cat:'food',pay:'',d:defDate,m:'',a:'',trip:null};
+  $('#repChk').checked=false;$('#repRow').hidden=!!t;$('#memoSug').innerHTML='';
   $('#entryTitle').textContent=L(t?'기록 수정':'새 기록');
   $('#amt').value=F.a===''?'':fmtInput(String(F.a),F.c);
   $('#date').value=F.d;$('#memo').value=F.m;
+  if(!t&&F.b===TRV)pickTripInEntry(trDefault());
   const del=$('#delBtn');del.hidden=!t;del.classList.remove('armed');del.textContent=L('삭제');
   $('#amtErr').hidden=true;paintEntry();$('#entryWrap').hidden=false;
   if(!t)setTimeout(()=>$('#amt').focus(),60);
@@ -828,7 +1121,10 @@ function paintEntry(){
   $('#bookChips').innerHTML=books().map(b=>`<button type="button" class="chip" data-b="${esc(b.k)}" aria-pressed="${F.b===b.k}">${esc(L(b.n))}</button>`).join('');
   document.querySelectorAll('#typeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===F.t));
   $('#sym').textContent=CUR[F.c].s;$('#k000').hidden=CUR[F.c].d>0;
-  $('#curChips').innerHTML=CUR_ORDER.map(c=>`<button type="button" class="chip" data-c="${c}" aria-pressed="${F.c===c}">${esc(L(CUR[c].n))}</button>`).join('');
+  {const tr=$('#tripRow');tr.hidden=F.b!==TRV;
+   if(F.b===TRV){let l=trSorted().slice(0,8);const cur=travels().find(x=>x.k===F.trip);if(cur&&!l.includes(cur))l.push(cur);
+     $('#tripChips').innerHTML=l.map(x=>`<button type="button" class="chip" data-tk="${esc(x.k)}" aria-pressed="${F.trip===x.k}">${esc(x.n)}${trState(x)==='live'?' · '+esc(L('진행 중')):''}</button>`).join('')+`<button type="button" class="chip" data-tnew="1">${esc(L('+ 새 여행'))}</button>`}}
+  $('#curChips').innerHTML=curChoices().map(c=>`<button type="button" class="chip" data-c="${c}" aria-pressed="${F.c===c}">${esc(L(CUR[c].n))}</button>`).join('');
   {const cl=catList(F.t),sel=cl.find(x=>x[0]===F.cat);
   $('#catGrid').innerHTML=`<button type="button" class="cat-pick" data-pick="1" aria-expanded="${catOpen}" style="--c:${sel?sel[2]:'var(--muted)'}"><span class="badge">${sel?esc(L(sel[1])[0]):'?'}</span><span class="nm">${sel?esc(L(sel[1])):esc(L('분류 선택'))}</span><span class="car">${catOpen?'▲':'▼'}</span></button>`+(catOpen?`<div class="cat-list">`+cl.map(([k,n,c])=>`<button type="button" class="cat-btn" data-k="${k}" aria-pressed="${F.cat===k}" style="--c:${c}"><span class="badge">${esc(L(n)[0])}</span><span>${esc(L(n))}</span></button>`).join('')+`</div>`:'');}  $('#payChips').innerHTML=PAY.map(([k,n])=>`<button type="button" class="chip" data-p="${k}" aria-pressed="${F.pay===k}">${esc(L(n))}</button>`).join('');
   updConv();
@@ -842,10 +1138,32 @@ function fmtInput(raw,c){
 function korVnd(v){const m=Math.floor(v/1e6),k=Math.round((v%1e6)/1e3);
   if(LANG==='en')return(m?m.toLocaleString('en-US')+' million ':'')+(k?k+' thousand ':'')+'dong';
   return(m?m.toLocaleString('en-US')+'백만 ':'')+(k?k+'천 ':'')+'동'}
-function updConv(){const v=parseAmt($('#amt').value);$('#conv').textContent=(F.c!=='VND'&&v>0)?'≈ '+fmt(toBase(v,F.c),'VND'):(F.c==='VND'&&v>=1000?korVnd(v):'')}
+function updConv(){const v=parseAmt($('#amt').value);$('#conv').textContent=(F.c!=='VND'&&v>0)?'≈ '+fmt(toBase(v,F.c,$('#date').value||ymd(new Date())),'VND'):(F.c==='VND'&&v>=1000?korVnd(v):'')}
 $('#amt').addEventListener('input',e=>{e.target.value=fmtInput(e.target.value,F.c);$('#amtErr').hidden=true;updConv()});
+function paintMemoSug(){
+  const q=$('#memo').value.trim().toLowerCase(),all=memoStats();
+  let c=q?all.filter(x=>x.m.toLowerCase().includes(q)&&x.m.toLowerCase()!==q):all.filter(x=>x.t===F.t&&x.cat===F.cat);
+  c.sort((a,b)=>(b.t===F.t)-(a.t===F.t)||b.n-a.n||b.ts-a.ts);
+  $('#memoSug').innerHTML=c.slice(0,6).map(x=>`<button type="button" class="chip" data-memo="${esc(x.m)}">${esc(x.m)}</button>`).join('');
+}
+$('#memo').addEventListener('input',paintMemoSug);
+$('#memo').addEventListener('focus',paintMemoSug);
+$('#memoSug').addEventListener('click',e=>{const b=e.target.closest('[data-memo]');if(!b)return;$('#memo').value=b.dataset.memo;
+  const x=memoStats().find(s=>s.m===b.dataset.memo);if(x&&!F.id&&x.t===F.t&&CAT[x.cat])F.cat=x.cat;$('#memoSug').innerHTML='';paintEntry()});
+function curChoices(){const s=new Set(CUR_ORDER);for(const c in S.settings.rates)if(CUR[c]&&+S.settings.rates[c]>0)s.add(c);if(F&&CUR[F.c])s.add(F.c);return [...s]}
+function trDefault(){if(trvSel&&trvSel!=='none'&&travels().some(x=>x.k===trvSel))return trvSel;const t=inferTrip(todayK());if(t)return t.k;const l=trSorted();return l.length?l[0].k:null}
+// 여행 고르기: 새 기록이면 통화를 여행 통화로, 날짜가 여행 기간 밖이면 기간 안으로
+function pickTripInEntry(k){F.trip=k||null;const tr=travels().find(x=>x.k===k);
+  if(tr&&!F.id){F.c=CUR[tr.c]?tr.c:'VND';$('#amt').value=fmtInput($('#amt').value,F.c);
+    const d=$('#date').value||todayK(),t=todayK();if(d<tr.s||(tr.e&&d>tr.e))$('#date').value=t<tr.s?tr.s:(tr.e&&t>tr.e?tr.e:t)}
+  paintEntry()}
+$('#tripChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tnew){openTrip(null,'entry');return}pickTripInEntry(b.dataset.tk)});
+$('#date').addEventListener('change',()=>{if(F.b===TRV){const t=inferTrip($('#date').value);if(t&&t.k!==F.trip){F.trip=t.k;if(!F.id&&CUR[t.c]){F.c=t.c;$('#amt').value=fmtInput($('#amt').value,F.c)}paintEntry()}}updConv()});
 $('#k000').onclick=()=>{const el=$('#amt');el.value=fmtInput((el.value||'')+'000',F.c);updConv();el.focus()};
-$('#bookChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F.b=b.dataset.b;paintEntry()});
+$('#bookChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const was=F.b;F.b=b.dataset.b;
+  if(F.b===TRV&&was!==TRV){pickTripInEntry(F.trip||trDefault());return}
+  if(was===TRV&&F.b!==TRV&&!F.id){F.c=CUR[S.settings.lastCur]?S.settings.lastCur:'VND';$('#amt').value=fmtInput($('#amt').value,F.c)}
+  paintEntry()});
 $('#typeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F.t=b.dataset.t;if(!CAT[F.cat]||CAT[F.cat].t!==F.t)F.cat=catList(F.t)[0][0];paintEntry()});
 $('#curChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F.c=b.dataset.c;$('#amt').value=fmtInput($('#amt').value,F.c);paintEntry()});
 $('#catGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pick){catOpen=!catOpen;paintEntry();return}F.cat=b.dataset.k;catOpen=false;paintEntry()});
@@ -858,16 +1176,30 @@ $('#entryForm').addEventListener('submit',e=>{
   const id=F.id||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));
   const rec={d,b:F.b,t:F.t,a:CUR[F.c].d?Math.round(a*100)/100:Math.round(a),c:F.c,cat:F.cat,pay:F.pay,m:$('#memo').value.trim().slice(0,80),ts:F.ts||Date.now()};
   const wasEdit=!!F.id;putTx(id,rec);
-  if(S.settings.lastCur!==F.c||S.settings.lastBook!==F.b){S.settings.lastCur=F.c;S.settings.lastBook=F.b;setSettings()}
+  let setChg=false;
+  if(S.settings.lastBook!==F.b){S.settings.lastBook=F.b;setChg=true}
+  if(F.b!==TRV&&S.settings.lastCur!==F.c){S.settings.lastCur=F.c;setChg=true} // 여행 통화는 평소 기본 통화로 안 남김
+  {const map=S.settings.tripTx||{},had=id in map;
+   if(rec.b===TRV&&F.trip){const inf=inferTrip(d);if(inf&&inf.k===F.trip){if(had){delete map[id];setChg=true}}else if(map[id]!==F.trip){map[id]=F.trip;setChg=true}}
+   else if(had){delete map[id];setChg=true}
+   if(Object.keys(map).length)S.settings.tripTx=map;else delete S.settings.tripTx}
+  if(!wasEdit&&$('#repChk').checked){const rl=S.settings.recur||(S.settings.recur=[]);
+    rl.push({k:'r'+Date.now().toString(36),m:rec.m,b:rec.b,t:rec.t,a:rec.a,c:rec.c,cat:rec.cat,pay:rec.pay,day:+d.slice(8,10),last:d.slice(0,7)});setChg=true}
+  if(setChg)setSettings();
   if(bookSel!=='all'&&bookSel!==F.b){bookSel=F.b;savePref()}
   closeSheets();
   const r=range(view,anchor);if(d<r.s||d>=r.e)anchor=parseD(d);
-  render();toast(wasEdit?'수정했어요':'저장했어요');
+  render();
+  const pi=rec.b===poolBook()?poolInfo(ymd(new Date()).slice(0,7)):null;
+  const ttr=rec.b===TRV?tripOfTx({...rec,id}):null;
+  toast(L(wasEdit?'수정했어요':'저장했어요')+(pi&&d.slice(0,7)===ymd(new Date()).slice(0,7)?' · '+L('남은 생활비')+' '+fmtB(pi.left):'')
+    +(ttr?' · '+ttr.n+' '+L('지금까지')+' '+fmt(trSum(ttr,trTxs(ttr.k)).loc,ttr.c):''));
 });
 $('#delBtn').onclick=()=>{
   const b=$('#delBtn');
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent=L('한 번 더 눌러 삭제');return}
-  delTx(F.id);closeSheets();render();toast('삭제했어요');
+  delTx(F.id);const map=S.settings.tripTx;if(map&&F.id in map){delete map[F.id];setSettings()}
+  closeSheets();render();toast('삭제했어요');
 };
 $('#fab').onclick=()=>openEntry(null);
 
@@ -877,19 +1209,79 @@ function readCatEdit(){document.querySelectorAll('#catEdit .bk-row').forEach((ro
 function paintCatEdit(){$('#catEdit').innerHTML=setCats.map((c,i)=>{const used=allTx().some(t=>t.cat===c.k);return `<div class="bk-row"><input class="inp" data-cn="${i}" maxlength="24" aria-label="${esc(L('분류 이름'))}" value="${esc(c.n)}"><select class="inp" data-ct="${i}" ${used?'disabled':''} aria-label="${esc(L('구분'))}"><option value="e" ${c.t==='e'?'selected':''}>${esc(L('지출'))}</option><option value="i" ${c.t==='i'?'selected':''}>${esc(L('수입'))}</option></select><button type="button" data-cdel="${i}">${esc(L('삭제'))}</button></div>`}).join('')}
 $('#catEdit').addEventListener('click',e=>{const b=e.target.closest('[data-cdel]');if(!b)return;readCatEdit();const i=+b.dataset.cdel;if(allTx().some(t=>t.cat===setCats[i].k)){toast('기록이 있는 분류는 지울 수 없어요');return}setCats.splice(i,1);paintCatEdit()});
 $('#addCat').onclick=()=>{readCatEdit();if(setCats.length>=20){toast('분류는 20개까지 추가할 수 있어요');return}setCats.push({k:'c'+Date.now().toString(36),n:'',t:'e',c:CUSTOM_COLORS[setCats.length%CUSTOM_COLORS.length]});paintCatEdit();const ins=document.querySelectorAll('#catEdit [data-cn]');ins[ins.length-1].focus()};
+let setRecur=[];
+/* 환율 행: 기본 원·달러·유로 + 여행 등으로 추가한 통화 */
+const BASE_RC=['KRW','USD','EUR'];
+const rateCurs=()=>BASE_RC.concat(Object.keys(S.settings.rates).filter(c=>CUR[c]&&c!=='VND'&&!BASE_RC.includes(c)));
+let setRC=[],setRateV={};
+function readRates(){document.querySelectorAll('#rateRows [data-rc]').forEach(i=>{setRateV[i.dataset.rc]=i.value})}
+function paintRates(){$('#rateRows').innerHTML=setRC.map(c=>`<div class="rate-row"><span class="num">${c==='KRW'?'1,000':'1'} ${esc(CUR[c].s)}</span><input class="inp" data-rc="${c}" inputmode="decimal" aria-label="${esc(curLbl(c))}" value="${esc(setRateV[c]||'')}"><span>₫</span></div>`).join('');
+  const rest=Object.keys(CUR).filter(c=>c!=='VND'&&!setRC.includes(c));
+  $('#addCurSel').innerHTML=rest.map(c=>`<option value="${c}">${esc(curLbl(c))}</option>`).join('');$('#addCurSel').disabled=$('#addCurBtn').disabled=!rest.length}
+$('#rateRows').addEventListener('input',e=>{if(e.target.matches('[data-rc]'))e.target.value=fmtInput(e.target.value,'USD')});
+$('#addCurBtn').onclick=()=>{readRates();const c=$('#addCurSel').value;if(!c||setRC.includes(c))return;setRC.push(c);setRateV[c]=fmtNum(DEF_RATE[c]||0);paintRates();
+  const ins=document.querySelectorAll('#rateRows [data-rc]');ins[ins.length-1].focus()};
+
+/* trip sheet: 새 여행 / 여행 수정 */
+let TF=null;
+function openTrip(k,from){
+  const tr=k?travels().find(x=>x.k===k):null;TF={k:tr?tr.k:null,from,done:tr?!!tr.done:false};
+  $('#tripTitle').textContent=L(tr?'여행 수정':'새 여행');
+  $('#tName').value=tr?tr.n:'';
+  $('#tCtry').innerHTML=COUNTRIES.map(([ck,n])=>`<option value="${ck}">${esc(L(n))}</option>`).join('');
+  $('#tCtry').value=tr?(tr.ctry||'ZZ'):'KR';
+  $('#tCur').innerHTML=Object.keys(CUR).map(c=>`<option value="${c}">${esc(curLbl(c))}</option>`).join('');
+  $('#tCur').value=tr?tr.c:'KRW';
+  $('#tS').value=tr?tr.s:todayK();$('#tE').value=tr?(tr.e||''):'';
+  $('#tBud').value=tr&&+tr.bud>0?fmtInput(String(tr.bud),tr.c):'';
+  const del=$('#tDel');del.hidden=!tr;del.classList.remove('armed');del.textContent=L('삭제');
+  $('#tEnd').hidden=!(tr&&trState(tr)==='live');
+  paintTripRate(true);$('#tripWrap').hidden=false;if(!tr)setTimeout(()=>$('#tName').focus(),60);
+}
+function paintTripRate(reset){const c=$('#tCur').value;$('#tBudSym').textContent=CUR[c].s;$('#tRateF').hidden=c==='VND';if(c==='VND')return;
+  const per=c==='KRW'?1000:1;$('#tRateL').textContent=(per===1000?'1,000 ':'1 ')+CUR[c].s;
+  if(reset){const r=rate(c)||DEF_RATE[c]||0;$('#tRate').value=r?fmtNum(r*per):''}}
+$('#tCtry').addEventListener('change',()=>{const ct=COUNTRIES.find(x=>x[0]===$('#tCtry').value);if(ct&&ct[2]){$('#tCur').value=ct[2];$('#tBud').value=fmtInput($('#tBud').value,ct[2]);paintTripRate(true)}});
+$('#tCur').addEventListener('change',()=>{$('#tBud').value=fmtInput($('#tBud').value,$('#tCur').value);paintTripRate(true)});
+$('#tRate').addEventListener('input',e=>{e.target.value=fmtInput(e.target.value,'USD')});
+$('#tBud').addEventListener('input',e=>{e.target.value=fmtInput(e.target.value,$('#tCur').value)});
+$('#tripForm').addEventListener('submit',e=>{e.preventDefault();
+  const n=$('#tName').value.trim().slice(0,24)||L('여행'),c=$('#tCur').value,s=$('#tS').value,en=$('#tE').value;
+  if(!s){toast('시작 날짜를 넣어 주세요');return}
+  if(en&&en<s){toast('끝 날짜가 시작보다 빠를 수 없어요');return}
+  let rv=0;if(c!=='VND'){rv=parseAmt($('#tRate').value);if(!(rv>0)){toast('환율은 0보다 큰 숫자로 넣어 주세요');return}}
+  const list=S.settings.travels||(S.settings.travels=[]);
+  let tr=TF.k?list.find(x=>x.k===TF.k):null;
+  if(!tr){if(list.length>=60){toast('여행은 60개까지 만들 수 있어요');return}tr={k:'v'+Date.now().toString(36)};list.push(tr)}
+  if(c!=='VND')applyRates({[c]:c==='KRW'?rv/1000:rv});
+  const bud=parseAmt($('#tBud').value);
+  Object.assign(tr,{n,ctry:$('#tCtry').value,c,s,e:en,bud:bud>0?(CUR[c].d?Math.round(bud*100)/100:Math.round(bud)):0});
+  if(TF.done&&en&&en<=todayK())tr.done=1;else delete tr.done;
+  setSettings();$('#tripWrap').hidden=true;
+  if(TF.from==='entry'&&!$('#entryWrap').hidden){F.b=TRV;pickTripInEntry(tr.k)}
+  else{trvSel=tr.k;if(bookSel!==TRV){bookSel=TRV;savePref()}setPage('sm')}
+  render();toast('여행을 저장했어요');
+});
+$('#tEnd').onclick=()=>{if(!TF||!TF.k)return;$('#tripWrap').hidden=true;endTrip(TF.k)};
+$('#tDel').onclick=()=>{if(!TF||!TF.k)return;const b=$('#tDel');
+  if(trTxs(TF.k).length){toast('기록이 있는 여행은 지울 수 없어요');return}
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent=L('한 번 더 눌러 삭제');return}
+  S.settings.travels=travels().filter(x=>x.k!==TF.k);const map=S.settings.tripTx;if(map)for(const id in map)if(map[id]===TF.k)delete map[id];
+  if(trvSel===TF.k)trvSel=null;setSettings();$('#tripWrap').hidden=true;render();toast('여행을 지웠어요')};
+function paintRecurEdit(){$('#recurEdit').innerHTML=setRecur.length?setRecur.map((x,i)=>{const c=CAT[x.cat]||CAT.etc;return `<div class="bk-row"><span>${esc(x.m||catName(c))} · <span class="num">${esc(fmt(+x.a,x.c))}</span></span><span class="note">${esc(L('매달 {d}일',{d:x.day}))} · ${esc(bookLbl(x.b))}</span><button type="button" data-rdel="${i}">${esc(L('삭제'))}</button></div>`}).join(''):`<p class="note">${esc(L('아직 없어요'))}</p>`}
+$('#recurEdit').addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(!b)return;setRecur.splice(+b.dataset.rdel,1);paintRecurEdit()});
 let setDisp='VND',setBooks=[];
 const fmtNum=v=>(+v||0).toLocaleString('en-US',{maximumFractionDigits:2});
 function openSettings(){
-  const r=S.settings.rates;
-  $('#rKRW').value=fmtNum(r.KRW*1000);$('#rUSD').value=fmtNum(r.USD);$('#rEUR').value=fmtNum(r.EUR);
-  setBooks=books().map(b=>({k:b.k,n:b.n,bud:(S.settings.budgets||{})[b.k]||0}));paintBookEdit();setCats=clone(S.settings.cats||[]);paintCatEdit();
+  setRC=rateCurs();setRateV=Object.fromEntries(setRC.map(c=>[c,fmtNum((c==='KRW'?1000:1)*(rate(c)||DEF_RATE[c]||0))]));paintRates();
+  setBooks=books().map(b=>({k:b.k,n:b.n,bud:(S.settings.budgets||{})[b.k]||0}));paintBookEdit();setCats=clone(S.settings.cats||[]);paintCatEdit();setRecur=clone(recurs());paintRecurEdit();
   setDisp=S.settings.display;paintDisp();paintLang();$('#linkOut').hidden=true;paintSync();
   $('#setWrap').hidden=false;
 }
 function paintDisp(){$('#dispChips').innerHTML=CUR_ORDER.map(c=>`<button type="button" class="chip" data-c="${c}" aria-pressed="${setDisp===c}">${esc(L(CUR[c].n))}</button>`).join('')}
 function paintLang(){const cur=S.settings.lang==='ko'?'ko':'en';$('#langChips').innerHTML=[['en','English'],['ko','한국어']].map(([k,n])=>`<button type="button" class="chip" data-l="${k}" aria-pressed="${cur===k}">${n}</button>`).join('')}
 $('#langChips').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b||b.dataset.l===S.settings.lang)return;
-  readBookEdit();readCatEdit();S.settings.lang=b.dataset.l;setSettings();render();paintLang();paintDisp();paintBookEdit();paintCatEdit()});
+  readBookEdit();readCatEdit();readRates();S.settings.lang=b.dataset.l;setSettings();render();paintLang();paintDisp();paintBookEdit();paintCatEdit();paintRates();paintRecurEdit()});
 function readBookEdit(){document.querySelectorAll('#bookEdit .bk-row').forEach((row,i)=>{const b=setBooks[i];if(!b)return;b.n=row.querySelector('[data-bn]').value;b.bud=parseAmt(row.querySelector('[data-bb]').value)||0})}
 function paintBookEdit(){$('#bookEdit').innerHTML=setBooks.map((b,i)=>`<div class="bk-row"><input class="inp" data-bn="${i}" maxlength="12" aria-label="${L('장부 이름')}" value="${esc(b.n)}"><input class="inp num" data-bb="${i}" inputmode="numeric" aria-label="${esc(L('{n} 한 달 예산',{n:b.n}))}" placeholder="${L('월 예산')}" value="${b.bud?fmtNum(b.bud):''}"><button type="button" data-bdel="${i}">${L('삭제')}</button></div>`).join('')}
 $('#bookEdit').addEventListener('input',e=>{if(e.target.matches('[data-bb]'))e.target.value=fmtInput(e.target.value,'VND')});
@@ -904,14 +1296,14 @@ $('#addBook').onclick=()=>{readBookEdit();if(setBooks.length>=8){toast('장부�
   setBooks.push({k:'b'+Date.now().toString(36),n:L('새 장부'),bud:0});paintBookEdit();
   const ins=document.querySelectorAll('#bookEdit [data-bn]');const last=ins[ins.length-1];last.focus();last.select()};
 $('#dispChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setDisp=b.dataset.c;paintDisp()});
-['#rKRW','#rUSD','#rEUR'].forEach(s=>$(s).addEventListener('input',e=>{e.target.value=fmtInput(e.target.value,'USD')}));
 $('#saveSet').onclick=()=>{
-  const k=parseAmt($('#rKRW').value),u=parseAmt($('#rUSD').value),eu=parseAmt($('#rEUR').value);
-  if(!(k>0&&u>0&&eu>0)){toast('환율은 0보다 큰 숫자로 넣어 주세요');return}
+  readRates();const nr={};for(const c of setRC){const v=parseAmt(setRateV[c]);if(!(v>0)){toast('환율은 0보다 큰 숫자로 넣어 주세요');return}nr[c]=c==='KRW'?v/1000:v}
   readBookEdit();if(setBooks.some(b=>!b.n.trim())){toast('장부 이름을 비워둘 수 없어요');return}
   readCatEdit();setCats=setCats.filter(c=>c.n.trim()||allTx().some(t=>t.cat===c.k));if(setCats.some(c=>!c.n.trim())){toast('분류 이름을 비워둘 수 없어요');return}
   S.settings.cats=setCats.map(c=>({k:c.k,n:c.n.trim().slice(0,24),t:c.t,c:c.c}));
-  S.settings.rates={KRW:k/1000,USD:u,EUR:eu};S.settings.display=setDisp;
+  S.settings.recur=setRecur;
+  applyRates(nr); // 지난 기록은 예전 환율 그대로, 이번 달부터 새 환율
+  S.settings.display=setDisp;
   S.settings.books=setBooks.map(b=>({k:b.k,n:b.n.trim().slice(0,12)}));
   S.settings.budgets=Object.fromEntries(setBooks.filter(b=>b.bud>0).map(b=>[b.k,Math.round(b.bud)]));
   setSettings();closeSheets();render();toast('설정을 저장했어요');
@@ -940,7 +1332,7 @@ $('#csvBtn').onclick=()=>{
   const rows=allTx().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
   if(!rows.length){toast('아직 내보낼 내역이 없어요');return}
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  download('지영가계부_'+ymd(new Date())+'.csv','﻿'+['날짜,장부,구분,분류,금액,통화,동 환산,결제,메모'].concat(rows.map(t=>[t.d,bookName(bookOf(t)),t.t==='i'?'수입':'지출',(CAT[t.cat]||CAT.etc).n,t.a,t.c,Math.round(toBase(+t.a,t.c)),PAYN[t.pay]||'',t.m||''].map(q).join(','))).join('\r\n'),'text/csv;charset=utf-8');
+  download('지영가계부_'+ymd(new Date())+'.csv','﻿'+['날짜,장부,구분,분류,금액,통화,동 환산,결제,메모'].concat(rows.map(t=>[t.d,bookName(bookOf(t)),t.t==='i'?'수입':'지출',(CAT[t.cat]||CAT.etc).n,t.a,t.c,Math.round(toBase(+t.a,t.c,t.d)),PAYN[t.pay]||'',t.m||''].map(q).join(','))).join('\r\n'),'text/csv;charset=utf-8');
 };
 $('#jsonBtn').onclick=()=>download('지영가계부_백업_'+ymd(new Date())+'.json',JSON.stringify({app:'jiyoung-gagyebu',v:1,settings:S.settings,tx:S.tx}),'application/json');
 $('#importBtn').onclick=()=>$('#importFile').click();
@@ -993,9 +1385,10 @@ function importCSV(text){
 }
 
 /* sheets common */
-function closeSheets(){$('#entryWrap').hidden=true;$('#setWrap').hidden=true}
-document.querySelectorAll('.wrap').forEach(w=>w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-close]'))closeSheets()}));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
+function closeSheets(){$('#entryWrap').hidden=true;$('#setWrap').hidden=true;$('#tripWrap').hidden=true}
+// 여행 시트는 기록 시트 위에 뜰 수 있어서 자기만 닫음
+document.querySelectorAll('.wrap').forEach(w=>w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-close]')){if(w.id==='tripWrap')w.hidden=true;else closeSheets()}}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#tripWrap').hidden)$('#tripWrap').hidden=true;else closeSheets()}});
 let tt;function toast(m){const t=$('#toast');t.textContent=L(m);t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
 
 /* boot */
